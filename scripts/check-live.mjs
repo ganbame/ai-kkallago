@@ -10,7 +10,7 @@ for (const t of TOPICS) {
   const r = await fetch(genrankUrl(t.slug), { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20000) }), d = r.ok ? clean(await r.json()) : null, left = r.headers.get('x-ratelimit-remaining') ?? '';
   if (!d) { bad++; console.log(`${t.t}: 받지 못했어요 (${r.status})`); continue; }
   const same = d.week_start === LAST, from = same ? { ...t, weeks: t.weeks.slice(0, -1), ais: t.ais.slice(0, -1), seen: Object.fromEntries(Object.entries(t.seen).map(([id, L]) => [id, L.slice(0, -1)])) } : t, n = addWeek(from, d);
-  const diff = []; if (same) { if (n.ais.at(-1) !== t.ais.at(-1)) diff.push(`AI ${t.ais.at(-1)} → ${n.ais.at(-1)}`); for (const [id, L] of Object.entries(t.seen)) if (L.at(-1) !== n.seen[id].at(-1)) diff.push(`${APPS[id].n} ${L.at(-1)} → ${n.seen[id].at(-1)}`); }
+  const diff = []; if (same) { if (n.ais.at(-1) !== t.ais.at(-1)) diff.push(`AI ${t.ais.at(-1)} → ${n.ais.at(-1)}`); for (const [id, L] of Object.entries(t.seen)) if (L.at(-1) !== n.seen[id].at(-1)) diff.push(`${APPS[id].n} ${L.at(-1)} → ${n.seen[id].at(-1)}`); const mine = L => L.map(a => a.id + [...a.ais].sort().join('')).sort().join(); if (mine(n.apps) !== mine(t.apps)) diff.push(`첫 화면 앱 ${t.apps.length}개 → ${n.apps.length}개`); }
   bad += diff.length; const text = Object.keys(t.seen).map(id => `${APPS[id].n} ${[...n.seen[id].at(-1)].map((m, i) => (m === '0' ? '' : `${AIS[n.ais.at(-1)[i]]}:${m}`)).filter(Boolean).join(' ') || '말 없음'}`).join(', ');
   console.log(`${t.t}: ${d.week_start} 주, 답 ${d.responses.length}편. ${same ? (diff.length ? `저장한 값과 다름: ${diff.join(', ')}` : '저장한 값과 같음') : '새 주'}. ${text}. 첫 화면 앱 ${n.apps.length}개${left && `, 남은 횟수 ${left}`}`);
 }

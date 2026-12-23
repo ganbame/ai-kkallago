@@ -5,7 +5,7 @@ import endedList from '../data/ended.json' with { type: 'json' };
 import answers from '../data/answers.json' with { type: 'json' };
 
 export type AppId = keyof typeof apps;
-export type App = { n: string; full?: string; now?: string; p?: string; i?: string; u?: string; as: string[] };
+export type App = { n: string; full?: string; now?: string; p?: string; i?: string; u?: string; as: string[]; own?: string[] }; // own: 흔한 말이라 그 주제의 답에서만 앱 이름으로 보는 표기
 export type TopicKey = 'luxury' | 'books' | 'music' | 'podcasts' | 'used' | 'movies';
 export type Ai = 'c' | 'g' | 'o' | 'v' | 'n' | 'b' | 'm' | 'p';
 export type Mark = 'r' | 't' | 'w' | '0';

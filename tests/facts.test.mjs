@@ -73,6 +73,8 @@ test('새 주의 답을 같은 규칙으로 이어 센다', () => {
   assert.equal(d.responses.length, 3); const n = addWeek(t, d);
   assert.equal(n.weeks.at(-1), '2026-12-27'); assert.equal(n.ais.at(-1), 'gon'); assert.equal(n.seen.balaan.at(-1), 'rt0'); assert.equal(n.seen.catch.at(-1), '00r');
   assert.deepEqual(n.apps.find(a => a.id === 'balaan').ais, ['g']); assert.equal(n.apps[0].id, 'mustit'); assert.equal(n.auto, 1); assert.equal(t.auto, undefined); assert.equal(t.weeks.length, 7, '원래 값은 그대로다');
+  const m = addWeek(F.topicOf('music'), clean({ week_start: '2026-12-27', responses: [mk('openai/x', '유튜브 뮤직과 멜론이 좋아요. ([youtube.com](https://youtube.com/a))'), mk('google/x', '멜론, 네이버플러스 멤버십'), mk('anthropic/x', '지니와 플로')] }, Date.parse('2026-12-28')));
+  assert.deepEqual(m.apps.map(a => a.id).sort(), ['flo', 'genie', 'melon', 'ytmusic'], '유튜브 뮤직 속 유튜브, 괄호 속 출처, 다른 주제의 서비스는 세지 않는다');
   assert.equal(clean({ week_start: '2030-01-01', responses: d.responses }), null); assert.equal(clean({ week_start: '2026-12-27', responses: [] }), null); assert.equal(clean(null), null);
 });
 test('GenRank.com 주소와 화면 문구', () => {

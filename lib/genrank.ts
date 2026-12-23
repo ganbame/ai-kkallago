@@ -4,7 +4,7 @@
 // 키는 서버의 환경 변수 GENRANK_API_KEY에서만 읽는다. 받은 글은 세는 데만 쓰고 버린다
 import { APPS, ENDED, LAST, TOPICS, WEEKS, type Ai, type AppId, type Topic } from './facts.ts';
 import { aiOf, body, judge } from './judge.mjs';
-import { find } from './check.ts';
+import { check, find } from './check.ts';
 
 export function genrankUrl(slug: string, week?: string) { return `${base()}/questions/${slug}/results?language=ko${week ? `&week=${week}` : ''}`; }
 // 검사할 때만 이 컴퓨터의 가짜 서버로 바꿀 수 있다. 다른 주소로는 키가 나가지 않는다
@@ -32,9 +32,11 @@ const namesOf = (id: AppId) => [APPS[id].n, ...APPS[id].as], othersOf = (id: App
 export function addWeek(t: Topic, d: Result): Topic {
   const R = [...d.responses].sort((a, b) => ORDER.indexOf(aiOf(a.model_id)!) - ORDER.indexOf(aiOf(b.model_id)!)), ai = R.map(r => aiOf(r.model_id) as Ai), text = R.map(r => body(r.response_text));
   const seen = Object.fromEntries(Object.entries(t.seen).map(([id, L]) => [id, [...L!, R.map(r => judge(r.response_text, namesOf(id as AppId), othersOf(id as AppId))).join('')]]));
-  const apps = (Object.keys(APPS) as AppId[]).flatMap(id => {
-    const dead = ENDED.some(e => e.id === id), names = namesOf(id), ais = ai.filter((_, i) => (dead ? 'rw'.includes(judge(R[i].response_text, names, othersOf(id))) : find(text[i], names).length > 0));
-    return ais.length && (!dead || id in t.seen) ? [{ id, ais }] : [];
+  // 그 주제에 나온 적 있는 앱만 센다. '유튜브 뮤직' 속 '유튜브'나 다른 주제의 서비스 이름이 섞이지 않게
+  const said = text.map(s => check(s).marks.map(m => m.id)), ids = [...new Set([...TOPICS.find(x => x.k === t.k)!.apps.map(a => a.id), ...(Object.keys(t.seen) as AppId[])])];
+  const apps = ids.flatMap(id => {
+    const dead = ENDED.some(e => e.id === id), own = APPS[id].own, ais = ai.filter((_, i) => (dead ? 'rw'.includes(judge(R[i].response_text, namesOf(id), othersOf(id))) : said[i].includes(id) || (own && find(text[i], own).length > 0)));
+    return ais.length ? [{ id, ais }] : [];
   }).sort((a, b) => b.ais.length - a.ais.length);
   return { ...t, auto: (t.auto ?? 0) + 1, weeks: [...t.weeks, d.week_start], ais: [...t.ais, ai.join('')], seen, apps: apps.length >= 4 ? apps : t.apps };
 }
