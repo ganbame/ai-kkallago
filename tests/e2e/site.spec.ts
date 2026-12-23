@@ -41,3 +41,31 @@ test('앱마다 자기 주소, 제목, 공유 그림이 있다', async ({ page, 
   await page.goto('/app/audioclip'); await expect(page).toHaveTitle(/오디오클립, 아직 쓸 수 있나요/); await expect(page.locator('h1')).toHaveCount(1); const og = await page.locator('meta[property="og:image"]').getAttribute('content'); expect((await request.get(new URL(og!).pathname)).status()).toBe(200);
   expect((await request.get('/app/none')).status()).toBe(404); expect(await (await request.get('/sitemap.xml')).text()).toContain('/app/balaan');
 });
+test('첫 화면에서 바로 붙여 넣으면 결과까지 간다', async ({ page }) => {
+  await page.setViewportSize(phone); await page.goto('/'); const box = page.locator('.quick textarea'); await expect(box).toBeInViewport(); await box.fill('오디오북은 윌라와 오디오클립이 좋아요.'); await box.press('Enter');
+  await expect(page.locator('.mine h3')).toHaveText('앱 2개 중 1개는 끝난 앱'); await expect(page.locator('.mine h3')).toBeInViewport(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+test('쓰는 앱을 고르면 끝난 앱이 떨어지고, 다시 오면 내 앱부터 보인다', async ({ page }) => {
+  await page.setViewportSize(phone); await page.goto('/my'); await page.getByRole('link', { name: '쓰는 앱 고르기' }).click();
+  for (const n of ['유튜브', '멜론', '바이브', '오디오클립']) await page.locator('.grid').getByRole('button', { name: n, exact: true }).click(); await page.getByLabel('없는 앱은 이름을 적어 주세요').fill('노션'); await page.getByRole('button', { name: '담기', exact: true }).click(); await expect(page.locator('.bar')).toContainText('5개 골랐어요');
+  await page.getByRole('button', { name: '끝난 앱 보기' }).click(); await expect(page.locator('h1').last()).toContainText('5개 중에서 2개는 끝났거나 끝나는 앱'); await expect(page.locator('.scene').last().locator('[data-tag=audioclip]')).toHaveClass(/on/, { timeout: 9000 });
+  await expect(page.getByRole('link', { name: '캘린더에 끝나는 날 넣기' })).toHaveAttribute('href', /^data:text\/calendar/); await page.goto('/'); await expect(page.locator('h1').last()).toContainText('내가 쓰는 앱 5개'); await page.getByRole('link', { name: '명품', exact: true }).click(); await expect(page.locator('h1').last()).toContainText('15개 중 2개는');
+  await page.evaluate(() => localStorage.setItem('kkallago.my', JSON.stringify({ ids: ['melon', 'audioclip'], seen: [] }))); await page.goto('/'); await expect(page.locator('.ask').last()).toHaveText('지난번 뒤로 앱 1개가 끝났어요');
+});
+test('이번 주 AI 답을 GenRank.com에서 받아 보여 주고, 늦거나 못 받으면 알린다', async ({ page }) => {
+  await page.goto('http://localhost:4402/app/balaan'); await expect(page.locator('.now li')).toHaveCount(2); await expect(page.locator('.now')).toContainText('발란과 머스트잇, 트렌비가 좋아요'); await expect(page.locator('.now')).toContainText('끝났다고 알림');
+  await page.goto('http://localhost:4401/app/balaan'); await expect(page.locator('.now')).toContainText('지금은 GenRank.com에서 답을 받지 못했어요'); await page.route('**/api/said/*', async r => { await new Promise(f => setTimeout(f, 5200)); await r.fulfill({ json: { ok: true, said: [{ k: 'luxury', week: '2026-12-20', rows: [{ ai: 'c', m: '0', text: '' }] }] } }).catch(() => {}); });
+  await page.getByRole('button', { name: '다시 받기' }).click(); await expect(page.locator('.now')).toContainText('답을 받고 있어요'); await expect(page.locator('.now')).toContainText('응답이 늦어지고 있어요', { timeout: 6000 }); await expect(page.locator('.now')).toContainText('이번 주에는 이 앱을 말한 AI가 없어요', { timeout: 6000 });
+  await page.goto('http://localhost:4401/luxury'); await expect(page.locator('.fresh')).toContainText(/지금은 새 답을 받지 못했어요\. 12월\s20일 주까지 받아 둔 답이에요/);
+});
+test('붙여 넣은 답의 앱을 내 앱에 담으면 내 앱 화면으로 이어진다', async ({ page }) => {
+  await page.setViewportSize(phone); await page.goto('/check'); await page.getByRole('button', { name: '예시로 해보기' }).click(); await page.getByRole('button', { name: '이 앱 4개를 내 앱에 담기' }).click(); await page.getByRole('link', { name: '내 앱 보기' }).click();
+  await expect(page).toHaveURL(/\/my$/); await expect(page.locator('h1').last()).toContainText('내가 쓰는 앱 4개');
+});
+test('낮은 화면에서도 제목과 입력 칸이 앱 아이콘과 겹치지 않는다', async ({ page }) => {
+  for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1366, 650]]) {
+    await page.setViewportSize({ width, height }); await page.goto('/'); await expect(page.locator('.scene').last().locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(1200);
+    const hit = await page.evaluate(() => { const S = [...document.querySelectorAll('.scene')].at(-1)!, T = [S.querySelector('h1')!, S.querySelector('.quick')!].map(e => { const g = document.createRange(); g.selectNodeContents(e); return (e.matches('h1') ? g : e).getBoundingClientRect(); }); return [...S.querySelectorAll('[data-app] img')].filter(e => { const r = e.getBoundingClientRect(); return T.some(t => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 6 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 6); }).map(e => e.closest('[data-app]')!.getAttribute('data-app')); });
+    expect(hit, `${width}x${height}`).toEqual([]);
+  }
+});

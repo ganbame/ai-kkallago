@@ -4,7 +4,7 @@
 // 키는 서버의 환경 변수 GENRANK_API_KEY에서만 읽는다. 받은 글은 세는 데만 쓰고 버린다
 import { APPS, ENDED, LAST, TOPICS, WEEKS, type Ai, type AppId, type Topic } from './facts.ts';
 import { aiOf, body, judge } from './judge.mjs';
-import { check, find } from './check.ts';
+import { check, find, plain } from './check.ts';
 
 export function genrankUrl(slug: string, week?: string) { return `${base()}/questions/${slug}/results?language=ko${week ? `&week=${week}` : ''}`; }
 // 검사할 때만 이 컴퓨터의 가짜 서버로 바꿀 수 있다. 다른 주소로는 키가 나가지 않는다
@@ -18,7 +18,7 @@ export function clean(d: unknown, now = Date.now()): Result | null {
   const responses = r.responses.filter(x => x && typeof x.response_text === 'string' && x.response_text && aiOf(String(x.model_id)));
   return responses.length >= 3 ? { week_start: r.week_start, responses } : null; // 답이 너무 적게 온 주는 믿지 않는다
 }
-async function ask(slug: string, week?: string): Promise<Result | null> {
+export async function ask(slug: string, week?: string): Promise<Result | null> {
   const key = process.env.GENRANK_API_KEY; if (!key) return null;
   try {
     // 최근 주는 6시간마다, 지난 주는 일주일마다 다시 묻는다. 질문이 6개라 하루 30번쯤 부른다(하루 한도 1,000번)
@@ -40,7 +40,7 @@ export function addWeek(t: Topic, d: Result): Topic {
   }).sort((a, b) => b.ais.length - a.ais.length);
   return { ...t, auto: (t.auto ?? 0) + 1, weeks: [...t.weeks, d.week_start], ais: [...t.ais, ai.join('')], seen, apps: apps.length >= 4 ? apps : t.apps };
 }
-export type Fresh = { topics: Topic[]; checkedAt?: string };
+export type Fresh = { topics: Topic[]; checkedAt?: string }; // checkedAt이 없으면 이번에는 새로 받지 못해 받아 둔 값을 쓴 것이다
 export async function fresh(now = new Date()): Promise<Fresh> {
   const got = await Promise.all(TOPICS.map(async t => {
     const top = await ask(t.slug); if (!top) return null; if (top.week_start <= LAST) return t;
@@ -53,3 +53,18 @@ export async function fresh(now = new Date()): Promise<Fresh> {
 }
 export const kst = (d: Date) => { const s = new Date(d.getTime() + 9 * 36e5).toISOString(); return { today: s.slice(0, 10), at: `${Number(s.slice(5, 7))}월 ${Number(s.slice(8, 10))}일 ${Number(s.slice(11, 13))}시` }; };
 export { WEEKS };
+
+// 이번 주 답에서 그 앱을 어떻게 말했는지. 답은 GenRank.com에서 바로 받고, 45자까지만 짧게 옮긴다
+export type Said = { k: Topic['k']; week: string; rows: { ai: Ai; m: 'r' | 't' | 'w' | '0'; text: string }[] };
+export function sayOf(text: string, names: string[]) {
+  const s = body(text), at = find(s, names)[0]; if (!at) return '';
+  const back = (x: string) => { const i = s.lastIndexOf(x, at[0] - 1); return at[0] && i >= 0 ? i + x.length : 0; }, tidy = (x: string) => plain(x).replace(/^\d+[.)]\s*/, '').replace(/[*]/g, '').replace(/\[강조[^\]]*\]/g, '').replace(/\n\s*(?:[-*•]\s+)?/g, ' ').replace(/ ?\|+ ?/g, ', ').replace(/\s+/g, ' ').replace(/^[,\s]+|[,\s]+$/g, '');
+  let from = Math.max(back('\n'), back('. '), back('|')), cut = ''; if (at[0] - from > 24) { from = at[0]; cut = '…'; } // 이름이 문장 뒤쪽에 있으면 이름부터 옮긴다
+  const t = tidy(s.slice(from, at[1] + 220).split(/\n#/)[0]), end = t.search(/[.!?](?:\s|$)/), one = cut + (end >= 26 && end < 45 ? t.slice(0, end) : t);
+  return one.length <= 45 ? one : `${one.slice(0, 44).replace(/\s+\S*$/, '')}…`;
+}
+export async function saidNow(id: AppId): Promise<Said[] | null> {
+  const mine = TOPICS.filter(t => id in t.seen || t.apps.some(a => a.id === id)), got = await Promise.all(mine.map(t => ask(t.slug))); if (!mine.length || got.some(d => !d)) return null;
+  const dead = ENDED.some(e => e.id === id);
+  return mine.map((t, i) => ({ k: t.k, week: got[i]!.week_start, rows: [...got[i]!.responses].sort((a, b) => ORDER.indexOf(aiOf(a.model_id)!) - ORDER.indexOf(aiOf(b.model_id)!)).map(r => { const text = sayOf(r.response_text, [...namesOf(id), ...(APPS[id].own ?? [])]); return { ai: aiOf(r.model_id) as Ai, m: dead ? judge(r.response_text, namesOf(id), othersOf(id)) : text ? 'r' as const : '0' as const, text }; }) }));
+}

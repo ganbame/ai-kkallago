@@ -44,7 +44,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
       }
       cy = top + s / 2 + ry; root.style.setProperty('--name', `${label}px`); for (const r of ring) { r.nw = bare ? r.nm?.offsetWidth ?? 0 : 0; r.named = false; r.nm?.classList.remove('on'); }
       // 제목이 고리 안에 들어가게 글자 크기를 맞춘다
-      const room = 2 * ry - s - name - (phone ? (bare ? 40 : 14) : 30); let fit = 1; title!.style.setProperty('--fit', '1');
+      const room = 2 * ry - s - name - (phone ? (bare ? 40 : W < 375 ? 34 : 14) : 30); let fit = 1; title!.style.setProperty('--fit', '1');
       for (let k = 0; k < 3 && title!.offsetHeight > room; k++) { fit = Math.max(0.6, fit * (room / title!.offsetHeight) * 0.99); title!.style.setProperty('--fit', String(fit)); }
       title!.style.top = `${cy + name / 2 + (bare ? 9 : 0)}px`;
     }
@@ -137,7 +137,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
   let movedAt = 0, ate = false;
   const local = (e: PointerEvent) => { const r = root.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const down = (e: PointerEvent) => {
-    ate = false; movedAt = 0; if (e.button || drag) return; const t = e.target as HTMLElement; if (t.closest('.ask,.go,[data-tag]')) return;
+    ate = false; movedAt = 0; if (e.button || drag) return; const t = e.target as HTMLElement; if (t.closest('.ask,.go,.quick,[data-tag]')) return;
     const el = t.closest<HTMLElement>('[data-app]') ?? undefined, b = el && bodyOf.get(el.dataset.app!), body = b?.on ? b : undefined; if (text && !body) return;
     drag = { pointer: e.pointerId, moved: 0, body, el, ...local(e) }; if (body) { root.setAttribute('data-grab', ''); body.still = 0; }
   };

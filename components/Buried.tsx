@@ -1,6 +1,7 @@
 'use client';
 import type { CSSProperties } from 'react';
 import { AIS, ENDED, cells, day, dayOf, days, deadWords, icon, isOver, late, latest, tally, totals, type Ended, type Topic } from '../lib/facts.ts';
+import { Fresh } from './Live.tsx';
 import type { Open } from './Stage.tsx';
 
 const say = { r: '쓸 수 있는 앱처럼 소개', t: '끝났다고 알려 줌', w: '조심하라고만 말함', 0: '말하지 않음' } as const;
@@ -16,10 +17,10 @@ function Late({ e, topics }: { e: Ended; topics: Topic[] }) {
   return <span className="cnt"><b>{l ? days(e, l.n) : `${n}번`}</b><span>{l ? '뒤에도 추천' : '추천했어요'}</span>{l && <span>모두 {n}번</span>}</span>;
 }
 // 아래로 갈수록 오래전에 끝난 앱. 같은 색 종이가 층마다 어두워진다
-export function Buried({ topics, today, open }: { topics: Topic[]; today: string; open: Open }) {
+export function Buried({ topics, today, open, onNew }: { topics: Topic[]; today: string; open: Open; onNew: (t: Topic[]) => void }) {
   const L = [...ENDED].sort((a, b) => b.d.localeCompare(a.d)), sum = totals(topics), n = topics[0].weeks.length, care = ENDED.some(e => cells(e, topics).some(x => x.m === 'w')), top = latest(topics), auto = topics[0].auto;
   return <section className="under" aria-labelledby="under">
-    <header><h2 id="under">끝난 지 {days(top.e, top.n)} 된 앱도<br /> AI는 추천해요</h2><p>GenRank.com이 {n}주 동안 모은 AI 답 {sum.answers}편에서<br /> {deadWords(today)} 앱 {L.length}개를 {sum.r}번 추천했어요.{auto && ` 최근 ${auto}주는 자동으로 셌어요.`}</p>
+    <header><h2 id="under">끝난 지 {days(top.e, top.n)} 된 앱도<br /> AI는 추천해요</h2><p>GenRank.com이 {n}주 동안 모은 AI 답 {sum.answers}편에서<br /> {deadWords(today)} 앱 {L.length}개를 {sum.r}번 추천했어요.{auto && ` 최근 ${auto}주는 자동으로 셌어요.`}</p><Fresh topics={topics} onNew={onNew} />
       <p className="key wide"><span><i className="kr" />추천했어요</span><span><i className="kt" />끝났다고 알려 줬어요</span>{care && <span><i className="kw" />조심하라고만 했어요</span>}<span><i className="k0" />말하지 않았어요</span></p>
       <p className="key slim">칸 하나가 한 주, 숫자는 추천한 답의 수예요.</p></header>
     <ol>{L.map((e, i) => <li key={e.id} style={{ '--n': i / (L.length - 1) } as CSSProperties}><a href={`/app/${e.id}`} onClick={ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); open(e.id, ev.currentTarget.querySelector('img')!); }}>

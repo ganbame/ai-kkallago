@@ -4,7 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import * as F from '../lib/facts.ts';
 import { judge } from '../lib/judge.mjs';
 import { KNOWN_DEAD, SAMPLE, check, pieces, plain } from '../lib/check.ts';
-import { addWeek, clean, genrankUrl, kst } from '../lib/genrank.ts';
+import { addWeek, clean, genrankUrl, kst, sayOf } from '../lib/genrank.ts';
+import * as M from '../lib/my.ts';
 
 test('답을 가리는 규칙: 추천, 종료 알림, 주의, 말 없음', () => {
   const N = ['발란', 'BALAAN'];
@@ -81,4 +82,19 @@ test('GenRank.com 주소와 화면 문구', () => {
   assert.equal(genrankUrl('a-b', '2026-12-20'), 'https://www.genrank.com/api/v2/questions/a-b/results?language=ko&week=2026-12-20');
   const gen = readFileSync('lib/genrank.ts', 'utf8'); assert.ok(gen.includes('GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko'));
   assert.ok(readFileSync('components/Foot.tsx', 'utf8').includes('GenRank.com'));
+});
+test('이번 주 답에서 그 앱을 말한 대목만 45자까지 옮긴다', () => {
+  const N = ['오디오클립'];
+  assert.equal(sayOf('무료로 듣고 싶다면\n- **네이버 오디오클립**: 네이버 계정으로 간편하게 써요. 다른 앱도 있어요.\n## 다음', N), '네이버 오디오클립: 네이버 계정으로 간편하게 써요'); assert.equal(sayOf('윌라가 좋아요.', N), '');
+  assert.equal(sayOf('| 앱 | 특징 |\n|---|---|\n| 오디오클립 | 무료 콘텐츠가 많음 |', N), '오디오클립, 무료 콘텐츠가 많음'); assert.ok(sayOf(`${'아주 긴 설명이 앞에 이어지고 또 이어지는 문장에서 '.repeat(2)}오디오클립을 ${'추천한다고 말해요 '.repeat(9)}`, N).length <= 45);
+});
+test('내 앱: 담고, 다시 오면 그사이 끝난 앱을 센다', () => {
+  const box = new Map(); globalThis.localStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) };
+  assert.deepEqual(M.load(), { ids: [], seen: [] }); assert.equal(M.idOf('멜론'), 'melon'); assert.equal(M.idOf('스카이프'), 'skype'); assert.equal(M.idOf('  노션  '), 'x:노션');
+  M.save({ ids: ['melon', 'vibe', 'x:노션', 'x:스카이프'], seen: [] }); const m = M.load(); assert.deepEqual(m.ids, ['melon', 'vibe', 'x:노션', 'skype'], '이름만 적어 둔 앱이 목록에 오르면 그 앱으로 바뀐다');
+  assert.deepEqual(M.overNow(m.ids, '2026-12-23'), ['skype']); assert.deepEqual(M.overNow(m.ids, '2027-01-02'), ['vibe', 'skype']);
+  assert.match(M.appOf('x:노션').img, /^data:image\/svg/); assert.ok(!decodeURIComponent(M.appOf('x:<b>a').img).includes('<b>'), '적은 이름이 그림 코드로 끼어들지 못한다'); assert.equal(M.appOf('x:'), null); assert.equal(M.appOf('nope'), null);
+  box.set('kkallago.my', '{깨진 값'); assert.deepEqual(M.load(), { ids: [], seen: [] }); box.set('kkallago.my', '{"ids":[1,null,"melon"]}'); assert.deepEqual(M.load().ids, ['melon']);
+  for (const id of [...M.FIRST, ...M.REST]) assert.ok(M.appOf(id), id); assert.equal(new Set([...M.FIRST, ...M.REST]).size, M.FIRST.length + M.REST.length);
+  const c = decodeURIComponent(M.calendar(M.appOf('vibe').dead)); assert.match(c, /DTSTART;VALUE=DATE:20261231\r\n/); assert.match(c, /DTEND;VALUE=DATE:20270101/); assert.match(c, /TRIGGER:-P3D/);
 });
