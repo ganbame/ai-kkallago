@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+const phone = { width: 390, height: 760 };
+for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640 }, wide: { width: 1440, height: 900 } })) test(`첫 화면: 앱이 떨어지고 이름이 적힌다 (${n})`, async ({ page }) => {
+  const bad: string[] = []; page.on('console', m => m.type() === 'error' && bad.push(m.text())); page.on('pageerror', e => bad.push(String(e)));
+  await page.setViewportSize(size); await page.goto('/'); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱');
+  await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
+  const [icon, tag, box] = await Promise.all(['[data-app=balaan] img', '[data-tag=balaan]', '.stage'].map(s => page.locator(s).first().boundingBox()));
+  expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.cap')).toContainText('파산하고 9개월 뒤, 제미나이'); await expect(page.locator('.cap a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//);
+  const turn = await page.locator('[data-app=balaan]').evaluate(e => { const m = new DOMMatrix(e.style.transform); return Math.abs(Math.atan2(m.b, m.a)); }); expect(turn).toBeLessThan(0.05); // 이름이 바로 읽히게 선다
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0); expect(bad).toEqual([]);
+});
+test('주제를 바꾸면 주소와 앱이 바뀌고, 뒤로 가면 돌아온다', async ({ page }) => {
+  await page.goto('/'); await page.getByRole('link', { name: '팟캐스트', exact: true }).click(); await expect(page).toHaveURL(/\/podcasts$/); await expect(page.locator('h1')).toHaveCount(1); await expect(page.locator('h1')).toContainText('12개 중 3개는'); await page.goBack(); await expect(page.locator('h1').last()).toContainText('15개 중 2개는');
+});
+test('앱을 누르면 이야기가 펼쳐지고 Esc로 닫힌다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await page.locator('[data-app=balaan]').click(); const d = page.getByRole('dialog', { name: '발란' }); await expect(d).toBeVisible(); await expect(page).toHaveURL(/\/app\/balaan$/); await expect(d).toContainText('네이버 AI 탭은'); await expect(d).toContainText('답 50편 중 22편이 추천했고'); await expect(page).toHaveTitle(/발란, 아직 쓸 수 있나요/);
+  await page.keyboard.press('Escape'); await expect(d).toBeHidden(); await expect(page).toHaveURL(/\/$/); await page.locator('.under a[href="/app/audioclip"]').click(); await expect(page.getByRole('dialog', { name: '오디오클립' })).toBeVisible(); await page.goBack(); await expect(page.getByRole('dialog')).toBeHidden();
+});
+test('떨어진 앱을 던지면 그 자리에 남고, 누른 것으로 치지 않는다', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 }); await page.goto('/'); await expect(page.locator('[data-tag=catch]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(900); const at = async () => (await page.locator('[data-app=balaan] img').boundingBox())!, a = await at();
+  await page.mouse.move(a.x + 30, a.y + 30); await page.mouse.down(); await page.mouse.move(a.x - 120, a.y - 160, { steps: 8 }); await page.mouse.move(a.x - 260, a.y - 120, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(2600); const b = await at(); expect(a.x - b.x).toBeGreaterThan(80); expect(Math.abs(b.y + b.height - a.y - a.height)).toBeLessThan(12); await expect(page.getByRole('dialog')).toBeHidden();
+});
+test('키보드만으로 앱을 열고 닫으면 그 앱으로 돌아온다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await page.locator('[data-app=kream]').focus(); await page.keyboard.press('Enter'); await expect(page.getByRole('dialog', { name: '크림' })).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('[data-app=kream]')).toBeFocused();
+});
+test('받은 답을 넣으면 끝난 앱을 찾고, 다시 물어볼 말을 복사한다', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto('/check'); await page.fill('#paste', '오디오북은 윌라와 오디오클립이 좋아요.'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click();
+  await expect(page.locator('.mine h3')).toHaveText('앱 2개 중 1개는 끝난 앱'); await expect(page.locator('.mine')).toHaveClass(/gone/); await expect(page.locator('.found li')).toHaveCount(2); await page.getByRole('button', { name: /복사하기/ }).click(); await expect(page.getByRole('button', { name: '복사했어요' })).toBeVisible(); expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('오디오클립은 2025년 12월 31일에 종료됐다고 해');
+  await page.fill('#paste', '없는앱'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.out')).toContainText('아직 확인하지 않은 앱이에요'); await expect(page.getByRole('link', { name: '종료 소식 찾기' })).toBeVisible();
+});
+test('GenRank.com에 새 주가 나오면 이어 세고, 못 받으면 저장한 값을 쓴다', async ({ page }) => {
+  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.under h2')).toContainText('66번'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
+  await page.goto('http://localhost:4401/luxury'); await expect(page.locator('.foot')).toContainText('2026년 12월 20일에 시작한 주까지'); await expect(page.locator('.foot')).not.toContainText('확인했어요');
+});
+test('앱마다 자기 주소, 제목, 공유 그림이 있다', async ({ page, request }) => {
+  await page.goto('/app/audioclip'); await expect(page).toHaveTitle(/오디오클립, 아직 쓸 수 있나요/); await expect(page.locator('h1')).toHaveCount(1); const og = await page.locator('meta[property="og:image"]').getAttribute('content'); expect((await request.get(new URL(og!).pathname)).status()).toBe(200);
+  expect((await request.get('/app/none')).status()).toBe(404); expect(await (await request.get('/sitemap.xml')).text()).toContain('/app/balaan');
+});

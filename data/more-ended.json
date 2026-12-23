@@ -1,0 +1,70 @@
+[
+ {
+  "id": "navertv",
+  "n": "네이버TV",
+  "as": [
+   "네이버 TV"
+  ],
+  "d": "2026-09-30",
+  "kind": "종료",
+  "by": "SBS Biz",
+  "url": "https://biz.sbs.co.kr/amp/article/20000337616"
+ },
+ {
+  "id": "kakaotv",
+  "n": "카카오TV",
+  "as": [
+   "카카오 TV"
+  ],
+  "d": "2026-06-30",
+  "kind": "종료",
+  "by": "아이뉴스24",
+  "url": "https://inews24.com/view/1990481"
+ },
+ {
+  "id": "sora",
+  "n": "소라",
+  "as": [
+   "Sora"
+  ],
+  "d": "2026-04-26",
+  "kind": "종료",
+  "by": "OpenAI 고객센터",
+  "url": "https://help.openai.com/en/articles/20001152"
+ },
+ {
+  "id": "wemakeprice",
+  "n": "위메프",
+  "as": [
+   "위메이크프라이스"
+  ],
+  "d": "2025-11-10",
+  "kind": "파산",
+  "by": "법률신문",
+  "url": "https://www.lawtimes.co.kr/news/articleView.html?idxno=213022"
+ },
+ {
+  "id": "pocket",
+  "n": "포켓",
+  "full": "포켓(Pocket)",
+  "as": [
+   "Mozilla Pocket",
+   "Pocket"
+  ],
+  "d": "2025-07-08",
+  "kind": "종료",
+  "by": "모질라 고객센터",
+  "url": "https://support.mozilla.org/en-US/kb/forum-response-pocket-decommission"
+ },
+ {
+  "id": "skype",
+  "n": "스카이프",
+  "as": [
+   "Skype"
+  ],
+  "d": "2025-05-05",
+  "kind": "종료",
+  "by": "톰스하드웨어",
+  "url": "https://www.tomshardware.com/software/video-conferencing/microsoft-finally-retires-skype-after-22-years-of-service"
+ }
+]

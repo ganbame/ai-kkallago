@@ -1,0 +1,184 @@
+[
+ {
+  "id": "balaan",
+  "n": "발란",
+  "d": "2026-02-24",
+  "what": "파산한 앱이에요",
+  "how": "법원이 파산을 선고했어요",
+  "by": "SBS Biz",
+  "url": "https://biz.sbs.co.kr/amp/article/20000293555",
+  "store": "gone",
+  "in": [
+   "luxury"
+  ],
+  "quote": {
+   "luxury": {
+    "ai": "g",
+    "week": "2026-12-20",
+    "text": "엄격한 파트너 관리와 정품 판별 프로세스를 내세우고 있습니다"
+   }
+  },
+  "kind": "파산"
+ },
+ {
+  "id": "catch",
+  "n": "캐치패션",
+  "d": "2024-03-19",
+  "what": "끝난 앱이에요",
+  "how": "경영이 어려워져 모든 서비스를 멈췄어요",
+  "by": "한국경제",
+  "url": "https://www.hankyung.com/article/202404052579r",
+  "store": "gone",
+  "in": [
+   "luxury"
+  ],
+  "quote": {
+   "luxury": {
+    "ai": "v",
+    "week": "2026-12-20",
+    "text": "병행수입 특유의 가품 위험을 원천 차단합니다"
+   }
+  },
+  "kind": "종료"
+ },
+ {
+  "id": "audioclip",
+  "n": "오디오클립",
+  "d": "2025-12-31",
+  "what": "끝난 앱이에요",
+  "how": "네이버가 서비스를 끝냈어요",
+  "by": "네이버 고객센터",
+  "url": "https://help.naver.com/service/16935/contents/24810?lang=ko&osType=COMMONOS",
+  "store": "still",
+  "in": [
+   "books",
+   "podcasts"
+  ],
+  "quote": {
+   "books": {
+    "ai": "c",
+    "week": "2026-12-20",
+    "text": "네이버 계정으로 간편하게 쓸 수 있고, 무료 기획전이 자주 열립니다"
+   },
+   "podcasts": {
+    "ai": "n",
+    "week": "2026-12-20",
+    "text": "별도 가입 없이 바로 들어볼 수 있습니다"
+   }
+  },
+  "kind": "종료"
+ },
+ {
+  "id": "googlepod",
+  "n": "구글 팟캐스트",
+  "d": "2024-06-23",
+  "what": "끝난 앱이에요",
+  "how": "구글이 유튜브 뮤직으로 옮겼어요",
+  "by": "9to5Google",
+  "url": "https://9to5google.com/2024/04/24/google-podcasts-export-2/",
+  "store": "gone",
+  "in": [
+   "podcasts"
+  ],
+  "quote": {
+   "podcasts": {
+    "ai": "b",
+    "week": "2026-12-20",
+    "text": "Google Podcasts나 Podcast Addict를 고려할 수 있습니다"
+   }
+  },
+  "kind": "종료",
+  "month": true
+ },
+ {
+  "id": "stitcher",
+  "n": "스티처",
+  "d": "2023-08-29",
+  "what": "끝난 앱이에요",
+  "how": "앱과 사이트가 함께 문을 닫았어요",
+  "by": "CBS News",
+  "url": "https://www.cbsnews.com/news/podcasting-app-stitcher-shuts-down-sirius-xm",
+  "store": "gone",
+  "in": [
+   "podcasts"
+  ],
+  "quote": {
+   "podcasts": {
+    "ai": "b",
+    "week": "2026-12-20",
+    "text": "폭넓은 카탈로그, 인터랙티브하고 세련된 사용자 인터페이스"
+   }
+  },
+  "kind": "종료"
+ },
+ {
+  "id": "serieson",
+  "n": "시리즈온",
+  "d": "2024-12-18",
+  "what": "영화 판매를 끝낸 앱이에요",
+  "how": "예전에 산 영화만 볼 수 있어요",
+  "by": "네이버 앱 공지",
+  "url": "https://apps.apple.com/kr/app/id530059576",
+  "store": "still",
+  "in": [
+   "movies"
+  ],
+  "quote": {
+   "movies": {
+    "ai": "b",
+    "week": "2026-11-15",
+    "text": "네이버 시리즈온 무료 영화 섹션 등을 통해 합법적으로 콘텐츠를 접할 수 있습니다"
+   }
+  },
+  "kind": "판매 종료",
+  "ask": "영화 판매를 끝냈"
+ },
+ {
+  "id": "vibe",
+  "n": "바이브",
+  "d": "2026-12-31",
+  "soon": true,
+  "from": "2026-11-27",
+  "what": "끝난 앱이에요",
+  "how": "2026년 11월 27일부터 새로 가입할 수 없어요",
+  "by": "서울경제TV",
+  "url": "https://www.sentv.co.kr/article/view/sentv202608270224",
+  "store": "still",
+  "in": [
+   "music"
+  ],
+  "quote": {
+   "music": {
+    "ai": "n",
+    "week": "2026-11-29",
+    "text": "바이브는 네이버 아이디로 바로 이용할 수 있다는 점이 특징입니다"
+   }
+  },
+  "kind": "종료",
+  "after": "새 가입이 막힌 뒤"
+ },
+ {
+  "id": "soldout",
+  "n": "솔드아웃",
+  "d": "2026-12-31",
+  "soon": true,
+  "from": "2026-12-01",
+  "what": "끝난 앱이에요",
+  "how": "일반 거래는 2026년 12월 1일에 멈췄어요",
+  "by": "솔드아웃 공지",
+  "url": "https://www.soldout.co.kr/notice/1943",
+  "store": "still",
+  "in": [
+   "used"
+  ],
+  "quote": {
+   "used": {
+    "ai": "c",
+    "week": "2026-12-20",
+    "text": "시세 정보를 투명하게 제공하는 점이 장점입니다"
+   }
+  },
+  "kind": "종료",
+  "after": "일반 거래가 막힌 뒤"
+ }
+]

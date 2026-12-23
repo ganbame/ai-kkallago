@@ -1,0 +1,172 @@
+{
+ "weeks": [
+  "2026-11-08",
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20"
+ ],
+ "topics": {
+  "luxury": {
+   "ais": [
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgovnb",
+    "cgovnb",
+    "cgovnb"
+   ],
+   "seen": {
+    "balaan": [
+     "0r00r0rr",
+     "0r000rrr",
+     "000000rr",
+     "0r00r0rr",
+     "0r0wr0",
+     "r000r0",
+     "0r0rrr"
+    ],
+    "catch": [
+     "00000000",
+     "00000r00",
+     "0r000000",
+     "00000000",
+     "000000",
+     "000000",
+     "000r00"
+    ]
+   }
+  },
+  "books": {
+   "ais": [
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgovnb",
+    "cgovnb",
+    "cgovnb"
+   ],
+   "seen": {
+    "audioclip": [
+     "0r0r000r",
+     "0000000r",
+     "00tr00r0",
+     "0r0r0000",
+     "0rt000",
+     "rr0000",
+     "r0t000"
+    ]
+   }
+  },
+  "music": {
+   "ais": [
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgovnb",
+    "cgovnb",
+    "cgovnb"
+   ],
+   "seen": {
+    "vibe": [
+     "",
+     "",
+     "",
+     "w000r0rr",
+     "000r0r",
+     "00000r",
+     "00000r"
+    ]
+   }
+  },
+  "podcasts": {
+   "ais": [
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgovnb",
+    "cgovnb",
+    "cgovnb"
+   ],
+   "seen": {
+    "audioclip": [
+     "0000r000",
+     "0r0000r0",
+     "000000r0",
+     "00000000",
+     "0r0000",
+     "000000",
+     "0000r0"
+    ],
+    "googlepod": [
+     "tt00000r",
+     "t00r000r",
+     "0t00000r",
+     "00t00000",
+     "t0000r",
+     "00000r",
+     "0t000r"
+    ],
+    "stitcher": [
+     "00000000",
+     "t0000000",
+     "00000000",
+     "00000000",
+     "000000",
+     "t00000",
+     "00000r"
+    ]
+   }
+  },
+  "used": {
+   "ais": [
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgovnb",
+    "cgovnb",
+    "cgovnb"
+   ],
+   "seen": {
+    "soldout": [
+     "",
+     "",
+     "",
+     "",
+     "r00000",
+     "r00000",
+     "r00000"
+    ]
+   }
+  },
+  "movies": {
+   "ais": [
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgopmvnb",
+    "cgovnb",
+    "cgovnb",
+    "cgovnb"
+   ],
+   "seen": {
+    "serieson": [
+     "00000000",
+     "0000000r",
+     "00000000",
+     "00000000",
+     "00000r",
+     "00000r",
+     "00000r"
+    ]
+   }
+  }
+ }
+}

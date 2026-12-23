@@ -1,0 +1,23 @@
+'use client';
+import type { CSSProperties } from 'react';
+import { AIS, ENDED, cells, day, dayOf, deadWords, icon, isOver, tally, totals, type Ended, type Topic } from '../lib/facts.ts';
+import type { Open } from './Stage.tsx';
+
+const say = { r: '쓸 수 있는 앱처럼 소개', t: '끝났다고 알려 줌', w: '조심하라고만 말함', 0: '말하지 않음' } as const;
+// 답 한 편이 네모 한 칸. 좁은 화면에서는 한 주를 한 칸으로 합치고 추천한 답의 수를 적는다
+function Marks({ e, topics }: { e: Ended; topics: Topic[] }) {
+  const L = cells(e, topics), weeks = [...new Set(L.map(x => x.week))].sort();
+  return <><span className="ticks" aria-hidden="true">{weeks.map(w => <span key={w}>{L.filter(x => x.week === w).map((x, i) => <i key={i} className={`k${x.m}`} title={`${day(x.week, false)} 주 ${AIS[x.ai]}: ${say[x.m]}`} />)}</span>)}</span>
+    <span className="weeks" aria-hidden="true">{topics[0].weeks.map(w => { const C = L.filter(x => x.week === w), r = C.filter(x => x.m === 'r').length; return <i key={w} className={!C.length ? 'none' : r ? 'yes' : ''} style={{ '--v': Math.min(1, 0.4 + r * 0.15) } as CSSProperties}>{r || ''}</i>; })}</span></>;
+}
+// 아래로 갈수록 오래전에 끝난 앱. 같은 색 종이가 층마다 어두워진다
+export function Buried({ topics, today, open }: { topics: Topic[]; today: string; open: Open }) {
+  const L = [...ENDED].sort((a, b) => b.d.localeCompare(a.d)), sum = totals(topics), n = topics[0].weeks.length, care = ENDED.some(e => cells(e, topics).some(x => x.m === 'w'));
+  return <section className="under" aria-labelledby="under">
+    <header><h2 id="under">{deadWords(today)} 앱 {L.length}개를<br /> AI는 {sum.r}번 추천했어요</h2><p>GenRank.com이 {n}주 동안 모은 AI 답 {sum.answers}편에서 셌어요.<br /> 아래로 갈수록 오래전에 끝난 앱이에요.</p>
+      <p className="key wide"><span><i className="kr" />추천했어요</span><span><i className="kt" />끝났다고 알려 줬어요</span>{care && <span><i className="kw" />조심하라고만 했어요</span>}<span><i className="k0" />말하지 않았어요</span></p>
+      <p className="key slim">칸 하나가 한 주, 숫자는 추천한 답의 수예요.</p></header>
+    <ol>{L.map((e, i) => { const c = tally(e, topics); return <li key={e.id} style={{ '--n': i / (L.length - 1) } as CSSProperties}><a href={`/app/${e.id}`} onClick={ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); open(e.id, ev.currentTarget.querySelector('img')!); }}>
+      <img src={icon(e.id)} alt="" width={96} height={96} loading="lazy" /><span className="who"><b>{e.n}</b><span>{dayOf(e)} {isOver(e, today) ? e.kind : `${e.kind} 예정`}</span></span><span className="cnt"><b>{c.r}번</b><span>답 {c.n}편 중</span></span><Marks e={e} topics={topics} /></a></li>; })}</ol>
+  </section>;
+}
