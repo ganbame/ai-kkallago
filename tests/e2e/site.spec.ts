@@ -5,7 +5,7 @@ for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640
   await page.setViewportSize(size); await page.goto('/'); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱');
   await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
   const [icon, tag, box] = await Promise.all(['[data-app=balaan] img', '[data-tag=balaan]', '.stage'].map(s => page.locator(s).first().boundingBox()));
-  expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.cap')).toContainText('파산하고 9개월 뒤, 제미나이'); await expect(page.locator('.cap a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//);
+  expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.cap')).toContainText('파산하고 299일 뒤, 제미나이'); await expect(page.locator('.cap a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//);
   const turn = await page.locator('[data-app=balaan]').evaluate(e => { const m = new DOMMatrix(e.style.transform); return Math.abs(Math.atan2(m.b, m.a)); }); expect(turn).toBeLessThan(0.05); // 이름이 바로 읽히게 선다
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0); expect(bad).toEqual([]);
 });
@@ -26,10 +26,15 @@ test('키보드만으로 앱을 열고 닫으면 그 앱으로 돌아온다', as
 test('받은 답을 넣으면 끝난 앱을 찾고, 다시 물어볼 말을 복사한다', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto('/check'); await page.fill('#paste', '오디오북은 윌라와 오디오클립이 좋아요.'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click();
   await expect(page.locator('.mine h3')).toHaveText('앱 2개 중 1개는 끝난 앱'); await expect(page.locator('.mine')).toHaveClass(/gone/); await expect(page.locator('.found li')).toHaveCount(2); await page.getByRole('button', { name: /복사하기/ }).click(); await expect(page.getByRole('button', { name: '복사했어요' })).toBeVisible(); expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('오디오클립은 2025년 12월 31일에 종료됐다고 해');
-  await page.fill('#paste', '없는앱'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.out')).toContainText('아직 확인하지 않은 앱이에요'); await expect(page.getByRole('link', { name: '종료 소식 찾기' })).toBeVisible();
+  await page.fill('#paste', '없는앱'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.out')).toContainText('직접 확인해 볼 이름 1개'); await expect(page.getByRole('link', { name: '없는앱 종료 소식 찾기' })).toBeVisible();
+});
+test('목록에 없는 앱도 이름을 찾아 스토어로 이어 준다', async ({ page }) => {
+  await page.setViewportSize(phone); await page.goto('/check');
+  await page.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '메신저 앱을 골라 봤어요\n시그널: 보안\n라인: 일본 친구'); d.setData('text/html', '<p>메신저 앱을 골라 봤어요</p><ul><li><strong>시그널 (Signal)</strong>: 보안</li><li><strong>라인 (LINE)</strong>: 일본 친구</li></ul>'); document.querySelector('#paste')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); });
+  await expect(page.locator('.rest li b')).toHaveText(['시그널', '라인']); await expect(page.getByRole('link', { name: '시그널 스토어에서 찾기' })).toHaveAttribute('href', /play\.google\.com\/store\/search\?.*%EC%8B%9C%EA%B7%B8%EB%84%90/); await expect(page.locator('.reask p')).toContainText('시그널, 라인은 지금 쓸 수 있는 앱인지');
 });
 test('GenRank.com에 새 주가 나오면 이어 세고, 못 받으면 저장한 값을 쓴다', async ({ page }) => {
-  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.under h2')).toContainText('66번'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
+  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.under h2')).toContainText('1,209일'); await expect(page.locator('.under header')).toContainText('66번 추천했어요. 최근 1주는 자동으로 셌어요'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
   await page.goto('http://localhost:4401/luxury'); await expect(page.locator('.foot')).toContainText('2026년 12월 20일에 시작한 주까지'); await expect(page.locator('.foot')).not.toContainText('확인했어요');
 });
 test('앱마다 자기 주소, 제목, 공유 그림이 있다', async ({ page, request }) => {

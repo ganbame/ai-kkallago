@@ -1,5 +1,25 @@
 [
  {
+  "id": "baedalmyeongsu",
+  "n": "배달의명수",
+  "as": [
+   "배달의 명수"
+  ],
+  "d": "2026-12-31",
+  "kind": "종료",
+  "by": "파이낸셜뉴스",
+  "url": "https://www.fnnews.com/news/202612161521403852"
+ },
+ {
+  "id": "kanana",
+  "n": "카나나 앱",
+  "as": [],
+  "d": "2026-10-15",
+  "kind": "종료",
+  "by": "바이라인네트워크",
+  "url": "https://byline.network/?p=9004111222620082"
+ },
+ {
   "id": "navertv",
   "n": "네이버TV",
   "as": [
@@ -9,6 +29,18 @@
   "kind": "종료",
   "by": "SBS Biz",
   "url": "https://biz.sbs.co.kr/amp/article/20000337616"
+ },
+ {
+  "id": "upluskakaonavi",
+  "n": "U+카카오내비",
+  "as": [
+   "U+ 카카오내비",
+   "유플러스 카카오내비"
+  ],
+  "d": "2026-09-30",
+  "kind": "종료",
+  "by": "인사이트",
+  "url": "https://www.insight.co.kr/news/575829"
  },
  {
   "id": "kakaotv",
@@ -30,7 +62,88 @@
   "d": "2026-04-26",
   "kind": "종료",
   "by": "OpenAI 고객센터",
-  "url": "https://help.openai.com/en/articles/20001152"
+  "url": "https://help.openai.com/en/articles/20001152",
+  "m": [
+   "Sora",
+   "소라(Sora)",
+   "오픈AI 소라"
+  ]
+ },
+ {
+  "id": "clovax",
+  "n": "클로바X",
+  "as": [
+   "CLOVA X",
+   "클로바 X"
+  ],
+  "d": "2026-04-09",
+  "kind": "종료",
+  "by": "디지털데일리",
+  "url": "https://www.ddaily.co.kr/page/view/2026041017200019244"
+ },
+ {
+  "id": "navercue",
+  "n": "네이버 큐",
+  "as": [
+   "네이버 Cue",
+   "Cue:",
+   "큐:(Cue:)",
+   "큐(Cue:)"
+  ],
+  "d": "2026-04-09",
+  "kind": "종료",
+  "by": "디지털데일리",
+  "url": "https://www.ddaily.co.kr/page/view/2026041017200019244"
+ },
+ {
+  "id": "mslens",
+  "n": "마이크로소프트 렌즈",
+  "as": [
+   "Microsoft Lens",
+   "오피스 렌즈",
+   "Office Lens",
+   "MS 렌즈"
+  ],
+  "d": "2026-03-09",
+  "kind": "종료",
+  "by": "마이크로소프트 고객지원",
+  "url": "https://support.microsoft.com/en-gb/topic/retirement-of-microsoft-lens-fc965de7-499d-4d38-aeae-f6e48271652d"
+ },
+ {
+  "id": "ktoon",
+  "n": "케이툰",
+  "as": [
+   "KTOON",
+   "케이툰(KTOON)"
+  ],
+  "d": "2025-12-31",
+  "kind": "종료",
+  "by": "애니메 뉴스 네트워크",
+  "url": "https://www.animenewsnetwork.com/news/2025-11-06/webtoon-platform-ktoon-to-end-service-on-december-31/.230625"
+ },
+ {
+  "id": "bufftoon",
+  "n": "버프툰",
+  "as": [
+   "BUFFTOON",
+   "Bufftoon"
+  ],
+  "d": "2025-12-17",
+  "kind": "종료",
+  "by": "애니메 뉴스 네트워크",
+  "url": "https://www.animenewsnetwork.com/news/2025-05-19/webtoon-platform-bufftoon-to-shut-down-after-12-years/.224565"
+ },
+ {
+  "id": "interparkshop",
+  "n": "인터파크쇼핑",
+  "as": [
+   "인터파크 쇼핑",
+   "인터파크커머스"
+  ],
+  "d": "2025-12-16",
+  "kind": "파산",
+  "by": "딜사이트",
+  "url": "https://dealsite.co.kr/articles/153419"
  },
  {
   "id": "wemakeprice",
@@ -44,6 +157,18 @@
   "url": "https://www.lawtimes.co.kr/news/articleView.html?idxno=213022"
  },
  {
+  "id": "dropboxpw",
+  "n": "드롭박스 패스워드",
+  "as": [
+   "Dropbox Passwords",
+   "드롭박스 비밀번호"
+  ],
+  "d": "2025-10-28",
+  "kind": "종료",
+  "by": "드롭박스 고객센터",
+  "url": "https://help.dropbox.com/installs/dropbox-passwords-discontinuation"
+ },
+ {
   "id": "pocket",
   "n": "포켓",
   "full": "포켓(Pocket)",
@@ -54,7 +179,19 @@
   "d": "2025-07-08",
   "kind": "종료",
   "by": "모질라 고객센터",
-  "url": "https://support.mozilla.org/en-US/kb/forum-response-pocket-decommission"
+  "url": "https://support.mozilla.org/en-US/kb/forum-response-pocket-decommission",
+  "no": " ?(?:와이파이|캐스트|북|몬|용)|(?: Casts?| WiFi| Wi-Fi| Option)"
+ },
+ {
+  "id": "fakespot",
+  "n": "페이크스팟",
+  "as": [
+   "Fakespot"
+  ],
+  "d": "2025-07-01",
+  "kind": "종료",
+  "by": "나인투파이브맥",
+  "url": "https://9to5mac.com/2025/05/22/mozilla-announces-shutdown-of-pocket/"
  },
  {
   "id": "skype",
@@ -66,5 +203,207 @@
   "kind": "종료",
   "by": "톰스하드웨어",
   "url": "https://www.tomshardware.com/software/video-conferencing/microsoft-finally-retires-skype-after-22-years-of-service"
+ },
+ {
+  "id": "naverpost",
+  "n": "네이버 포스트",
+  "as": [
+   "네이버포스트"
+  ],
+  "d": "2025-04-30",
+  "kind": "종료",
+  "by": "데일리안",
+  "url": "https://www.dailian.co.kr/news/view/1439654/"
+ },
+ {
+  "id": "yeoda",
+  "n": "여다",
+  "as": [],
+  "d": "2025-04-20",
+  "kind": "종료",
+  "by": "이데일리",
+  "url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03854006642136776"
+ },
+ {
+  "id": "funshop",
+  "n": "펀샵",
+  "as": [
+   "FUNSHOP"
+  ],
+  "d": "2025-03-01",
+  "month": true,
+  "kind": "종료",
+  "by": "포춘코리아",
+  "url": "https://www.fortunekorea.co.kr/news/articleView.html?idxno=46801"
+ },
+ {
+  "id": "peanutoon",
+  "n": "피너툰",
+  "as": [
+   "Peanutoon"
+  ],
+  "d": "2025-02-28",
+  "kind": "종료",
+  "by": "애니메 뉴스 네트워크",
+  "url": "https://www.animenewsnetwork.com/cms/.227736"
+ },
+ {
+  "id": "jamboard",
+  "n": "잼보드",
+  "as": [
+   "Jamboard",
+   "구글 잼보드"
+  ],
+  "d": "2024-12-31",
+  "kind": "종료",
+  "by": "나인투파이브구글",
+  "url": "https://9to5google.com/2023/09/28/google-jamboard/"
+ },
+ {
+  "id": "cazzle",
+  "n": "캐즐",
+  "as": [
+   "CAZZLE"
+  ],
+  "d": "2024-12-26",
+  "kind": "종료",
+  "by": "아시아경제",
+  "url": "https://cm.asiae.co.kr/en/article/2024112717354645211"
+ },
+ {
+  "id": "omnivore",
+  "n": "옴니보어",
+  "as": [
+   "Omnivore"
+  ],
+  "d": "2024-11-30",
+  "month": true,
+  "kind": "종료",
+  "by": "하이제",
+  "url": "https://heise.de/-9998733"
+ },
+ {
+  "id": "chollian",
+  "n": "천리안",
+  "as": [],
+  "d": "2024-10-31",
+  "month": true,
+  "kind": "종료",
+  "by": "아시아경제",
+  "url": "https://www.asiae.co.kr/en/article/2024071013202212177",
+  "m": [
+   "천리안 메일",
+   "천리안 앱",
+   "PC통신 천리안"
+  ]
+ },
+ {
+  "id": "s1300k",
+  "n": "1300K",
+  "as": [
+   "1300k"
+  ],
+  "d": "2024-09-30",
+  "kind": "종료",
+  "by": "톱스타뉴스",
+  "url": "https://www.topstarnews.net/news/articleView.html?idxno=15531514"
+ },
+ {
+  "id": "allets",
+  "n": "알렛츠",
+  "as": [
+   "ALLETS"
+  ],
+  "d": "2024-08-31",
+  "kind": "종료",
+  "by": "아시아경제",
+  "url": "https://view.asiae.co.kr/en/article/2024081818464748192"
+ },
+ {
+  "id": "icq",
+  "n": "ICQ",
+  "as": [],
+  "d": "2024-06-26",
+  "kind": "종료",
+  "by": "PC게이머",
+  "url": "https://www.pcgamer.com/software/well-miss-you-pioneering-instant-messaging-program-icq-is-finally-shutting-down-after-nearly-30-years"
+ },
+ {
+  "id": "manhwakyung",
+  "n": "만화경",
+  "as": [],
+  "d": "2024-05-31",
+  "kind": "종료",
+  "by": "디자인나침반",
+  "url": "https://designcompass.org/2023/08/14/kaleidoscope-update/"
+ },
+ {
+  "id": "mint",
+  "n": "민트(Mint)",
+  "as": [],
+  "d": "2024-03-23",
+  "kind": "종료",
+  "by": "CNBC",
+  "url": "https://www.cnbc.com/select/mint-budgeting-app-is-going-away-here-are-some-alternatives/",
+  "m": [
+   "Intuit Mint",
+   "민트(Mint)",
+   "민트 (Mint)",
+   "Mint(민트)",
+   "Mint (민트)",
+   "Mint.com",
+   "인튜이트 민트"
+  ]
+ },
+ {
+  "id": "twitch",
+  "n": "트위치",
+  "as": [
+   "Twitch"
+  ],
+  "d": "2024-02-27",
+  "kind": "한국 서비스 종료",
+  "by": "뉴시스",
+  "url": "https://www.newsis.com/view/NISX20231206_0002547731",
+  "ask": "한국 서비스를 끝냈"
+ },
+ {
+  "id": "stadia",
+  "n": "스타디아",
+  "as": [
+   "Stadia",
+   "구글 스타디아"
+  ],
+  "d": "2023-01-18",
+  "kind": "종료",
+  "by": "컴퓨터 역사 사이트",
+  "url": "https://www.geschichte-der-informatik.de/articles/killed_by_google/"
+ },
+ {
+  "id": "seezn",
+  "n": "시즌(seezn)",
+  "as": [],
+  "d": "2022-12-31",
+  "kind": "종료",
+  "by": "티빙",
+  "url": "https://www.tving.com/seezn/faq/index.html",
+  "m": [
+   "seezn",
+   "Seezn",
+   "시즌(seezn)",
+   "시즌 (seezn)",
+   "KT 시즌",
+   "KT시즌",
+   "OTT 시즌"
+  ]
+ },
+ {
+  "id": "baedaltong",
+  "n": "배달통",
+  "as": [],
+  "d": "2021-06-24",
+  "kind": "종료",
+  "by": "이데일리",
+  "url": "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01679366629050888"
  }
 ]

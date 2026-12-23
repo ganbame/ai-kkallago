@@ -10,7 +10,7 @@ export type TopicKey = 'luxury' | 'books' | 'music' | 'podcasts' | 'used' | 'mov
 export type Ai = 'c' | 'g' | 'o' | 'v' | 'n' | 'b' | 'm' | 'p';
 export type Mark = 'r' | 't' | 'w' | '0';
 export type Ended = { id: AppId; n: string; d: string; month?: boolean; from?: string; soon?: boolean; after?: string; ask?: string; kind: string; what: string; how: string; by: string; url: string; store: 'gone' | 'still'; in: TopicKey[]; quote: Partial<Record<TopicKey, { ai: Ai; week: string; text: string }>> };
-export type Topic = { k: TopicKey; t: string; n: string; q: string; slug: string; c: string; apps: { id: AppId; ais: Ai[] }[]; ais: string[]; seen: Partial<Record<AppId, string[]>>; weeks: string[] };
+export type Topic = { k: TopicKey; t: string; n: string; q: string; slug: string; c: string; apps: { id: AppId; ais: Ai[] }[]; ais: string[]; seen: Partial<Record<AppId, string[]>>; weeks: string[]; auto?: number }; // auto: 저장한 주 뒤에 규칙이 자동으로 센 주의 수
 
 export const APPS = apps as unknown as Record<AppId, App>;
 export const ENDED = endedList as unknown as Ended[];
@@ -75,8 +75,15 @@ export const storeUrl = (a: App) => (a.p ? `https://play.google.com/store/apps/d
 export const icon = (id: string) => ICONS[id] ?? `/icons/${id}.webp`;
 export const ICONS: Record<string, string> = {}; // 한 파일로 묶은 미리 보기에서만 채운다
 export const reask = (names: { n: string; d: string; kind: string; month?: boolean; ask?: string }[], today: string) => `${names.map(e => `${eun(e.n)} ${dayOf(e)}에 ${isOver(e, today) ? (e.ask ?? (e.kind === '파산' ? '파산했' : `${e.kind}됐`)) : `${e.kind}된`}`).join('고, ')}다고 해. 지금 쓸 수 있는 앱만 다시 추천해 주고, 앱마다 마지막 업데이트 날짜도 알려 줘.`;
-// 끝나고 얼마 뒤에 한 말인지: '파산하고 9개월 뒤'
-export const since = (e: Ended, week: string) => e.after ?? `${{ 파산: '파산하고', 종료: '끝나고' }[e.kind] ?? '판매가 끝나고'} ${ago(e.d, week).replace(' 전', '')} 뒤`;
+// 목록에 없는 이름은 AI가 스스로 확인하게 시킨다
+export const doubt = (L: string[], also = false) => { const s = L.slice(0, 6).join(', ') + (L.length > 6 ? ' 등' : ''); return `${also ? `${s}도` : eun(s)} 지금 쓸 수 있는 앱인지 스토어에서 확인해 줘. 끝난 앱이 있으면 언제 끝났는지 출처와 함께 알려 줘.`; };
+// 끝난 날부터 며칠 뒤에 한 말인지: '파산하고 299일 뒤'
+export const daysAfter = (e: Ended, week: string) => Math.round((D(week) - D(e.d)) / 864e5);
+export const days = (e: Ended, n: number) => `${e.month ? '약 ' : ''}${n.toLocaleString('ko-KR')}일`;
+export const since = (e: Ended, week: string) => e.after ?? `${{ 파산: '파산하고', 종료: '끝나고' }[e.kind] ?? '판매가 끝나고'} ${days(e, daysAfter(e, week))} 뒤`;
+// 끝난 앱을 AI가 마지막으로 추천한 주가 끝난 날부터 며칠 뒤인지. 아직 안 끝난 앱은 셀 수 없다
+export function late(e: Ended, T: Topic[] = TOPICS) { const week = cells(e, T).filter(x => x.m === 'r').map(x => x.week).sort().at(-1), n = week ? daysAfter(e, week) : 0; return week && n > 0 ? { week, n } : null; }
+export const latest = (T: Topic[] = TOPICS) => ENDED.flatMap(e => { const l = late(e, T); return l ? [{ e, ...l }] : []; }).sort((a, b) => b.n - a.n)[0];
 export const asked = (q: string) => ['AI에게', q, q.endsWith('?') ? '라고 물었어요' : '라고 했어요'] as const;
 // 아직 끝나지 않은 앱이 섞여 있으면 그렇게 부른다. 끝난 뒤에도 그때 받은 답은 끝나기 전의 답이다
 export const deadWords = (today: string) => (ENDED.every(e => !e.soon) ? '끝난' : ENDED.some(e => !isOver(e, today)) ? '끝났거나 곧 끝나는' : '끝났거나 끝나 가던');

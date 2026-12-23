@@ -28,14 +28,15 @@ async function ask(slug: string, week?: string): Promise<Result | null> {
 }
 const ORDER = 'cgovnbmp', next = (w: string) => new Date(Date.parse(w) + 7 * 864e5).toISOString().slice(0, 10);
 // 새 주의 답을 원래 표 뒤에 이어 붙인다. 지난 7주를 셀 때와 같은 규칙(lib/judge.mjs)으로 센다
+const namesOf = (id: AppId) => [APPS[id].n, ...APPS[id].as], othersOf = (id: AppId) => (Object.keys(APPS) as AppId[]).filter(x => x !== id).flatMap(namesOf);
 export function addWeek(t: Topic, d: Result): Topic {
   const R = [...d.responses].sort((a, b) => ORDER.indexOf(aiOf(a.model_id)!) - ORDER.indexOf(aiOf(b.model_id)!)), ai = R.map(r => aiOf(r.model_id) as Ai), text = R.map(r => body(r.response_text));
-  const seen = Object.fromEntries(Object.entries(t.seen).map(([id, L]) => [id, [...L!, R.map(r => judge(r.response_text, [APPS[id as AppId].n, ...APPS[id as AppId].as])).join('')]]));
+  const seen = Object.fromEntries(Object.entries(t.seen).map(([id, L]) => [id, [...L!, R.map(r => judge(r.response_text, namesOf(id as AppId), othersOf(id as AppId))).join('')]]));
   const apps = (Object.keys(APPS) as AppId[]).flatMap(id => {
-    const dead = ENDED.some(e => e.id === id), names = [APPS[id].n, ...APPS[id].as], ais = ai.filter((_, i) => (dead ? 'rw'.includes(judge(R[i].response_text, names)) : find(text[i], names).length > 0));
+    const dead = ENDED.some(e => e.id === id), names = namesOf(id), ais = ai.filter((_, i) => (dead ? 'rw'.includes(judge(R[i].response_text, names, othersOf(id))) : find(text[i], names).length > 0));
     return ais.length && (!dead || id in t.seen) ? [{ id, ais }] : [];
   }).sort((a, b) => b.ais.length - a.ais.length);
-  return { ...t, weeks: [...t.weeks, d.week_start], ais: [...t.ais, ai.join('')], seen, apps: apps.length >= 4 ? apps : t.apps };
+  return { ...t, auto: (t.auto ?? 0) + 1, weeks: [...t.weeks, d.week_start], ais: [...t.ais, ai.join('')], seen, apps: apps.length >= 4 ? apps : t.apps };
 }
 export type Fresh = { topics: Topic[]; checkedAt?: string };
 export async function fresh(now = new Date()): Promise<Fresh> {

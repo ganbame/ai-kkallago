@@ -7,7 +7,7 @@ type Body = {
   on: boolean; hit: boolean; held: boolean; still: number; goal: number;
   x: number; y: number; a: number; vx: number; vy: number; w: number; s: number; // 자리, 기울기, 속도, 회전 속도, 크기
 };
-type Mover = { el: HTMLElement; id: string; dead: boolean; i: number; u: number; to: number; ox: number; oy: number; ovx: number; ovy: number };
+type Mover = { el: HTMLElement; id: string; dead: boolean; i: number; u: number; to: number; ox: number; oy: number; ovx: number; ovy: number; nm: HTMLElement | null; nw: number; named: boolean };
 export type StageOptions = { calm: boolean; wait: number; delay: number; onDark: (dark: boolean) => void; onHit: () => void; onOpen: (id: string, el: HTMLElement) => void; onTouch?: (id: string) => void };
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -16,7 +16,7 @@ const SHAKE = 260, GAP = 460; // 떨어지기 전에 버티며 떠는 시간, �
 
 export function runStage(root: HTMLElement, o: StageOptions) {
   const all = <T extends HTMLElement>(q: string) => [...root.querySelectorAll<T>(q)], one = <T extends HTMLElement>(q: string) => root.querySelector<T>(q);
-  const ring: Mover[] = all('[data-app]').map((el, i, L) => ({ el, id: el.dataset.app!, dead: 'dead' in el.dataset, i, u: i / L.length, to: 0, ox: 0, oy: 0, ovx: 0, ovy: 0 }));
+  const ring: Mover[] = all('[data-app]').map((el, i, L) => ({ el, id: el.dataset.app!, dead: 'dead' in el.dataset, i, u: i / L.length, to: 0, ox: 0, oy: 0, ovx: 0, ovy: 0, nm: el.querySelector<HTMLElement>('.nm'), nw: 0, named: false }));
   const bodies: Body[] = ring.filter(r => r.dead).map(r => ({ id: r.id, el: r.el, tag: one(`[data-tag="${r.id}"]`)!, shadow: one(`[data-shadow="${r.id}"]`)!, u: r.u, on: false, hit: false, held: false, still: 0, goal: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, s: 1 }));
   const bodyOf = new Map(bodies.map(b => [b.id, b])), slots = new Map(bodies.map(b => [b.id, one(`[data-slot="${b.id}"]`)])), text = [...slots.values()].some(Boolean);
   const title = one('.title'), ask = one('.ask'), N = ring.length;
@@ -24,7 +24,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
   const left = ring.filter(r => !r.dead), shift = left.length ? left.reduce((n, r, j) => n + r.u - j / left.length, 0) / left.length : 0; left.forEach((r, j) => { r.to = j / left.length + shift; });
 
   // ── 자리 잡기 ──
-  let W = 0, H = 0, phone = false, s = 0, big = 0, cx = 0, cy = 0, rx = 0, ry = 0, floor = 0, length = 1, table: number[] = [];
+  let W = 0, H = 0, phone = false, bare = false, s = 0, big = 0, cx = 0, cy = 0, rx = 0, ry = 0, floor = 0, length = 1, table: number[] = [];
   const bend = 2 / 3.3, pow = (v: number) => Math.sign(v) * Math.abs(v) ** bend; // 타원보다 조금 네모난 고리
   const point = (t: number) => ({ x: pow(Math.cos(t)) * rx, y: pow(Math.sin(t)) * ry });
   const along = (u: number) => { const L = (((u % 1) + 1) % 1) * length; let a = 0, b = table.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (table[c] <= L) a = c; else b = c; } return ((a + (L - table[a]) / (table[b] - table[a] || 1)) / (table.length - 1)) * 2 * Math.PI; };
@@ -35,18 +35,18 @@ export function runStage(root: HTMLElement, o: StageOptions) {
     if (text) s = [...slots.values()].find(Boolean)!.offsetWidth;
     else {
       const top = ask!.offsetTop + ask!.offsetHeight + (phone ? 10 : 18), bottom = floor - big * (phone ? 1.08 : 1);
-      const bare = phone ? N > 16 || H < 540 : H < 560, label = phone ? 12.5 : clamp(W / 108, 14, 17), name = bare ? 0 : label * 1.2 + 7; root.toggleAttribute('data-bare', bare);
+      bare = phone ? N > 16 || H < 540 : H < 560; const label = phone ? 12.5 : clamp(W / 108, 14, 17), name = bare ? 0 : label * 1.2 + 7; root.toggleAttribute('data-bare', bare);
       s = phone ? (bare ? 58 : 64) : bare ? 62 : clamp(H * 0.114, 60, 124);
       for (let k = 0; k < 6; k++) { // 고리 둘레에 앱이 모두 들어갈 때까지 크기를 맞춘다. 세로로 늘어선 자리는 이름 한 줄만큼 더 벌린다
         const tall = s / (s + (name && name + 4)); ry = Math.max(60, (bottom - top - s - name) / 2); rx = phone ? W / 2 - s / 2 - 8 : Math.min(W / 2 - s * 0.72, H * 0.9);
         table = [0]; let p = point(0); for (let i = 1; i <= 720; i++) { const q = point((i / 720) * 2 * Math.PI); table.push(table[i - 1] + Math.hypot(q.x - p.x, (q.y - p.y) * tall)); p = q; }
         length = table.at(-1)!; s = Math.min(s, length / ((N - bodies.length * 0.6) * (phone ? 1.2 : 1.3)));
       }
-      cy = top + s / 2 + ry; root.style.setProperty('--name', `${label}px`);
+      cy = top + s / 2 + ry; root.style.setProperty('--name', `${label}px`); for (const r of ring) { r.nw = bare ? r.nm?.offsetWidth ?? 0 : 0; r.named = false; r.nm?.classList.remove('on'); }
       // 제목이 고리 안에 들어가게 글자 크기를 맞춘다
-      const room = 2 * ry - s - name - (phone ? 14 : 30); let fit = 1; title!.style.setProperty('--fit', '1');
+      const room = 2 * ry - s - name - (phone ? (bare ? 40 : 14) : 30); let fit = 1; title!.style.setProperty('--fit', '1');
       for (let k = 0; k < 3 && title!.offsetHeight > room; k++) { fit = Math.max(0.6, fit * (room / title!.offsetHeight) * 0.99); title!.style.setProperty('--fit', String(fit)); }
-      title!.style.top = `${cy + name / 2}px`;
+      title!.style.top = `${cy + name / 2 + (bare ? 9 : 0)}px`;
     }
     root.style.setProperty('--s', `${s}px`);
     const n = bodies.length, gap = phone ? Math.min(W / n, 150) : Math.min(W / (n + 1), 340);
@@ -117,6 +117,12 @@ export function runStage(root: HTMLElement, o: StageOptions) {
       r.ovx += (-r.ox * 120 - r.ovx * 11) * dt; r.ovy += (-r.oy * 120 - r.ovy * 11) * dt; r.ox += r.ovx * dt; r.oy += r.ovy * dt;
       const p = start(r), g = o.calm || text ? 1 : clamp((T - o.wait - r.i * 34) / 620, 0, 1), k = p.k * (g ? pop(g) : 0), wait = b ? clamp(1 - (o.delay + bodies.indexOf(b) * GAP - T) / SHAKE, 0, 1) : 0, sway = Math.sin(T * 0.055) * wait;
       r.el.style.transform = `translate3d(${p.x + r.ox - s / 2 + sway * 3}px,${p.y + r.oy - s / 2}px,0) rotate(${sway * 0.075 + wait * 0.05}rad) scale(${k})`; r.el.style.opacity = g ? '1' : '0'; r.el.style.setProperty('--u', String(1 / Math.max(k, 0.4)));
+    }
+    // 앱이 많아 이름을 다 못 적을 때는 고리 맨 위를 지나는 앱만 이름을 켠다. 이미 켜진 이름과 겹치면 기다린다
+    if (bare && !text) {
+      const L = left.map(r => ({ r, p: point(along(r.u + turn)) })), high = (y: number, k: number) => y < -ry * k;
+      for (const { r, p } of L) if (r.named && !(high(p.y, 0.95) && Math.abs(p.x) + r.nw / 2 < W / 2 - 4)) { r.named = false; r.nm!.classList.remove('on'); }
+      for (const { r, p } of [...L].sort((a, b) => Math.abs(a.p.x) - Math.abs(b.p.x))) if (!r.named && r.nm && high(p.y, 0.965) && Math.abs(p.x) + r.nw / 2 < W / 2 - 10 && (o.calm || T > o.wait + r.i * 34 + 620) && !L.some(x => x.r.named && Math.abs(x.p.x - p.x) < (x.r.nw + r.nw) / 2 + 8)) { r.named = true; r.nm.classList.add('on'); }
     }
     // 끝난 때는 바로 앞 바닥에 적힌다. 서로 겹치면 옆으로 비킨다
     const L = bodies.filter(b => b.on).sort((a, b) => a.x - b.x).map(b => ({ b, x: b.x, w: b.tag.offsetWidth / 2 + (phone ? 5 : 10) }));

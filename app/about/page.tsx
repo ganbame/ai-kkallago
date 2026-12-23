@@ -1,5 +1,6 @@
 import { Foot } from '../../components/Foot.tsx';
 import { Top } from '../../components/Top.tsx';
+import { KNOWN_DEAD } from '../../lib/check.ts';
 import { ENDED, LAST, TOPICS, WEEKS, day, dayOf, genrank, totals } from '../../lib/facts.ts';
 import { meta } from '../../lib/meta.ts';
 export const metadata = meta('/about', '끝난 앱을 세는 방법과 만든 방법', 'GenRank.com이 잰 AI 답에서 끝난 앱을 어떻게 찾고 셌는지, 끝난 날짜는 어디서 확인했는지 적었어요.', '/og/home.jpg');
@@ -9,8 +10,11 @@ export default function Page() {
     <h2>어떤 답을 셌나요</h2><p><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noreferrer">GenRank.com</a>은 매주 여러 AI에게 같은 질문을 하고 답을 모아 둬요. 그중 앱을 추천해 달라는 질문 {TOPICS.length}개를 골라 {day(WEEKS[0])} 주부터 {WEEKS.length}주 동안의 답 {sum.answers}편을 셌어요.</p>
     <ul>{TOPICS.map(t => <li key={t.k}><a href={genrank(t.slug)} target="_blank" rel="noreferrer">{t.q}</a></li>)}</ul>
     <h2>무엇을 추천으로 셌나요</h2><p>끝난 앱을 지금도 쓸 수 있는 앱처럼 소개한 답만 추천으로 셌어요. 끝났다고 함께 알려 준 답은 따로 세고, 회생 절차처럼 위험만 말한 답은 어느 쪽에도 넣지 않았어요. 답 끝에 붙은 참고 자료 제목은 AI가 한 말이 아니라서 뺐어요.</p><p>첫 화면의 개수는 가장 최근 주의 답에 이름이 나온 앱을 모두 센 거예요. 와우커머스는 앱을 찾지 못해서 뺐어요.</p>
-    <h2>끝난 날짜는 어디서 봤나요</h2><ul>{ENDED.map(e => <li key={e.id}>{e.n}, {dayOf(e)}. <a href={e.url} target="_blank" rel="noreferrer">{e.by}</a></li>)}</ul><p>바이브는 새 가입이 막힌 11월 27일, 솔드아웃은 일반 거래가 멈춘 12월 1일 뒤의 답만 셌어요. 스토어에 남아 있는지는 12월 23일에 하나씩 확인했어요.</p>
+    <h2>며칠은 어떻게 셌나요</h2><p>앱이 끝난 날부터, AI가 그 앱을 마지막으로 추천한 주의 시작일까지 며칠인지 셌어요. 아직 끝나지 않은 바이브와 솔드아웃은 빼고 횟수만 적었어요. 구글 팟캐스트는 나라마다 끝난 날이 달라서 6월로 적고 며칠 앞에 ‘약’을 붙였어요.</p>
+    <h2>끝난 날짜는 어디서 봤나요</h2><p>받은 답에서 찾아 주는 끝난 앱은 {KNOWN_DEAD.length}개예요. 회사 공지나 기사에서 날짜를 확인한 앱만 넣었어요.</p><ul className="two">{[...KNOWN_DEAD].sort((a, b) => b.d.localeCompare(a.d)).map(e => <li key={e.id}>{e.n}, {dayOf(e)}. <a href={e.url} target="_blank" rel="noreferrer">{e.by}</a></li>)}</ul><p>바이브는 새 가입이 막힌 11월 27일, 솔드아웃은 일반 거래가 멈춘 12월 1일 뒤의 답만 셌어요. 스토어에 남아 있는지는 12월 23일에 하나씩 확인했어요.</p>
+    <h2>목록에 없는 이름은 어떻게 찾나요</h2><p>받은 답의 제목, 굵은 글씨, 표, 영어 이름처럼 앱 이름이 놓이는 자리를 보고 골라요. 규칙을 만들 때 쓰지 않은 다른 AI 답 108편에 시험해 보니, 고른 말 열 개 중 아홉 개쯤이 진짜 앱이나 서비스 이름이었어요. 여섯 편 중 한 편에서는 하나도 못 골랐어요. 그래서 끝났는지까지는 말하지 않고, 스토어와 검색으로 이어 주기만 해요.</p>
     <h2>이 숫자로 말할 수 없는 것</h2><p>질문 {TOPICS.length}개와 {WEEKS.length}주만 본 결과라서, 어느 AI가 전체적으로 더 낫다는 뜻은 아니에요. 구글 AI 모드와 코파일럿은 앞의 4주만 잰 값이 있어요. 지난 {WEEKS.length}주는 답을 하나씩 읽은 결과와 규칙으로 센 결과가 같은지 맞춰 봤고, 새로 나오는 주는 그 규칙이 자동으로 세요.</p>
     <h2>어떻게 만들었나요</h2><p>주제와 방향, 화면을 고르는 일은 만든 사람이 했고, 코드와 문구 초안, AI 답을 읽고 분류하는 일, 끝난 날짜를 찾는 일은 Claude가 맡았어요. 답은 GenRank.com API v2로 받고, 화면은 Next.js로 만들었어요. 글꼴은 원티드 산스예요.</p>
+    <h2>아이콘은 어디서 왔나요</h2><p>쓸 수 있는 앱의 아이콘과 업데이트 날짜는 각 앱의 구글 플레이나 애플 앱스토어 페이지에서 봤어요. 끝난 앱의 아이콘은 애플 앱스토어, windowsapp.co.kr, dashboard-icons에 남아 있는 것을 작게 썼고, 찾지 않은 앱은 이름을 글자로 적었어요. 어떤 앱인지 알아보게 하려고만 썼고, 권리는 각 회사에 있어요.</p>
   </main><Foot week={LAST} slug={TOPICS[0].slug} /></div>;
 }

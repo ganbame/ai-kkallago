@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "data": "node scripts/build-data.mjs",
     "og": "node scripts/og.mjs",
+    "check:live": "node --env-file=.env.local scripts/check-live.mjs",
     "check:secrets": "node scripts/check-secrets.mjs --raw .cache"
   },
   "dependencies": {

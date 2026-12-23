@@ -14,6 +14,7 @@ test('답을 가리는 규칙: 추천, 종료 알림, 주의, 말 없음', () =>
   assert.equal(judge('머스트잇을 추천해요.', N), '0');
   assert.equal(judge('발란을 비교해 볼 만해요. 다만 SSG개런티는 11월 30일 종료돼요.', N), 'r', '다른 서비스가 끝난다는 말을 발란의 말로 세면 안 된다');
   assert.equal(judge('발란을 추천해요. 무료 체험 종료 후에는 돈을 내요.', N), 'r', '무료 체험이 끝난다는 말은 앱이 끝났다는 말이 아니다');
+  assert.equal(judge('발란은 정품 검수가 강해요. 캐치패션은 2024년에 종료됐어요.', N, ['캐치패션']), 'r', '다음 문장의 다른 앱 이야기를 발란의 말로 세면 안 된다');
   assert.equal(judge('머스트잇이 좋아요.\n## References\n[1] [발란 파산](https://a.b)', N), '0', '참고 자료 제목은 AI가 한 말이 아니다');
 });
 test('화면의 숫자는 센 값과 맞는다', () => {
@@ -28,6 +29,7 @@ test('첫 화면의 끝난 앱은 그 주에 정말 추천된 앱이다', () => 
 });
 test('앱마다 이름, 아이콘, 주소가 있다', () => {
   for (const [id, a] of Object.entries(F.APPS)) { assert.ok(existsSync(`public/icons/${id}.webp`), id); assert.ok(F.endedOf(id) || F.storeUrl(a), id); assert.ok(F.TOPICS.some(t => t.apps.some(x => x.id === id)), id); }
+  assert.ok(KNOWN_DEAD.length >= 40); assert.equal(new Set(KNOWN_DEAD.map(e => e.id)).size, KNOWN_DEAD.length);
   for (const e of KNOWN_DEAD) { assert.ok(existsSync(`public/icons/${e.id}.webp`), e.id); assert.match(e.url, /^https:\/\//); assert.match(e.d, /^\d{4}-\d\d-\d\d$/); }
 });
 test('날짜 말은 보는 날에 따라 바뀐다', () => {
@@ -38,13 +40,30 @@ test('날짜 말은 보는 날에 따라 바뀐다', () => {
   assert.equal(kst(new Date('2026-12-23T15:30:00Z')).today, '2026-12-24');
 });
 test('붙여 넣은 답에서 앱을 찾는다', () => {
-  const r = check(SAMPLE); assert.deepEqual(r.dead.map(e => e.id), ['audioclip', 'pocket']); assert.deepEqual(r.alive, ['millie', 'welaaa', 'storytel']);
-  assert.deepEqual(check('크림빵이랑 당근주스를 샀어요. 시크한 옷도요.'), { marks: [], dead: [], alive: [] });
+  const r = check(plain(SAMPLE), SAMPLE); assert.deepEqual(r.dead.map(e => e.id), ['audioclip', 'pocket']); assert.deepEqual(r.alive, ['millie', 'welaaa']); assert.deepEqual(r.rest, ['오디언도서관']);
+  assert.deepEqual(check('크림빵이랑 당근주스를 샀어요. 시크한 옷도요.'), { marks: [], dead: [], alive: [], rest: [] });
   assert.deepEqual(check('유튜브 뮤직이 좋아요').alive, ['ytmusic']); assert.deepEqual(check('유튜브 뮤직과 유튜브').alive, ['ytmusic', 'youtube']);
   assert.equal(check('Google Podcasts는 2024년에 종료됐어요').dead[0].told, true); assert.equal(check('Stitcher나 Pocket Casts').dead[0].told, false); assert.deepEqual(check('Pocket Casts').dead, [], 'Pocket Casts는 끝난 Pocket이 아니다');
 });
+test('흔한 말과 겹치는 이름은 분명한 표기만 끝난 앱으로 본다', () => {
+  const dead = s => check(s).dead.map(e => e.id);
+  assert.deepEqual(dead('이번 시즌 신상과 포켓 와이파이, 소라 껍데기, 천리안 위성'), []); assert.deepEqual(dead('Mint Mobile 요금제'), []);
+  assert.deepEqual(dead('OTT는 시즌(seezn)이 좋아요'), ['seezn']); assert.deepEqual(dead('소라(Sora)로 영상을 만들어요'), ['sora']); assert.deepEqual(dead('웹툰은 버프툰, 만화경'), ['bufftoon', 'manhwakyung']); assert.deepEqual(dead('인터파크 티켓'), []);
+});
+test('목록에 없는 앱도 이름을 골라낸다', () => {
+  const rest = s => check(plain(s), s).rest;
+  assert.deepEqual(rest('할 일 앱을 추천할게요.\n\n### 1. 투두이스트 (Todoist)\n* **특징:** 자연어 입력\n### 2. **틱틱 (TickTick)**\n* **장점:** 습관 기록\n\n어떤 기능이 필요하세요?'), ['투두이스트', '틱틱']);
+  assert.deepEqual(rest('| 앱 이름 | 특징 | 추천 대상 |\n|---|---|---|\n| 카카오톡 | 국내 소통 | 직장인 |\n| 텔레그램 | 빠른 속도 | 학생 |'), ['카카오톡', '텔레그램']);
+  assert.deepEqual(rest('근력 운동을 기록하려면 Hevy나 Strong이 자주 꼽혀요. Hevy는 무료로도 충분하고 Strong은 화면이 깔끔해요. AI와 PDF도 써요.'), ['Hevy', 'Strong'], '영어로 적은 이름은 고르고 AI, PDF 같은 말은 뺀다');
+  assert.deepEqual(rest('**가격:** 무료\n**장점:** 쉬움\n**단점:** 광고\n- **결론**: 무료부터 써 보세요.'), [], '소제목은 이름이 아니다');
+});
+test('끝난 날부터 마지막으로 추천한 주까지 며칠인지 센다', () => {
+  const late = id => F.late(F.endedOf(id))?.n;
+  assert.deepEqual(['balaan', 'audioclip', 'serieson', 'googlepod', 'catch', 'stitcher'].map(late), [299, 354, 732, 910, 1006, 1209]); assert.equal(late('vibe'), undefined, '아직 끝나지 않은 앱은 세지 않는다'); assert.equal(F.latest().e.id, 'stitcher');
+  assert.equal(F.since(F.endedOf('balaan'), '2026-12-20'), '파산하고 299일 뒤');
+});
 test('글을 앱 이름과 나머지로 나누고, 긴 글은 앱이 나온 문장만 남긴다', () => {
-  assert.deepEqual(pieces(SAMPLE, check(SAMPLE).marks).flat().map(p => p.s).join(''), SAMPLE, '짧은 글은 한 글자도 빠지지 않는다');
+  const S = plain(SAMPLE); assert.deepEqual(pieces(S, check(S).marks).flat().map(p => p.s).join(''), S, '짧은 글은 한 글자도 빠지지 않는다');
   const long = '앱을 고를 때는 여러 가지를 봐야 해요. '.repeat(12) + '윌라가 좋아요. ' + '그 밖에도 많아요. '.repeat(12), L = pieces(long, check(long).marks); assert.equal(L.length, 1); assert.deepEqual(L[0].map(p => p.id), [undefined, 'welaaa', undefined]);
   assert.equal(plain('## **윌라**[1, 2]는 [좋아요](https://a.b)'), '윌라는 좋아요');
 });
@@ -53,7 +72,7 @@ test('새 주의 답을 같은 규칙으로 이어 센다', () => {
   const d = clean({ week_start: '2026-12-27', responses: [mk('openai/gpt-x', '머스트잇과 트렌비, 젠테, 크림을 보세요. 발란은 파산했어요.'), mk('google/gemini-x', '발란과 머스트잇이 좋아요.'), mk('serpapi/naver-ai-mode', '캐치패션, SSG닷컴이 있어요.'), mk('new/model', '모르는 AI')] }, Date.parse('2026-12-28'));
   assert.equal(d.responses.length, 3); const n = addWeek(t, d);
   assert.equal(n.weeks.at(-1), '2026-12-27'); assert.equal(n.ais.at(-1), 'gon'); assert.equal(n.seen.balaan.at(-1), 'rt0'); assert.equal(n.seen.catch.at(-1), '00r');
-  assert.deepEqual(n.apps.find(a => a.id === 'balaan').ais, ['g']); assert.equal(n.apps[0].id, 'mustit'); assert.equal(t.weeks.length, 7, '원래 값은 그대로다');
+  assert.deepEqual(n.apps.find(a => a.id === 'balaan').ais, ['g']); assert.equal(n.apps[0].id, 'mustit'); assert.equal(n.auto, 1); assert.equal(t.auto, undefined); assert.equal(t.weeks.length, 7, '원래 값은 그대로다');
   assert.equal(clean({ week_start: '2030-01-01', responses: d.responses }), null); assert.equal(clean({ week_start: '2026-12-27', responses: [] }), null); assert.equal(clean(null), null);
 });
 test('GenRank.com 주소와 화면 문구', () => {
