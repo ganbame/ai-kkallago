@@ -229,6 +229,7 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 @keyframes heapm { 0% { opacity: 0; transform: translateY(-36px); } 25% { opacity: 1; } 62% { transform: none; animation-timing-function: ease-out; } 78% { transform: translateY(-5px); animation-timing-function: ease-in; } 100% { opacity: 1; transform: none; } }
 @media (min-width: 720px) and (max-height: 960px) { .title { --fit: .82; } }
 @media (max-width: 374px) { h2, .check h1 { font-size: 30px; } .tabs a { padding: 0 7px; } .quick { width: 190px; } .quick textarea { padding-left: 11px; letter-spacing: -.055em; } .hint { left: 16px; letter-spacing: -.055em; } .quick button { min-width: 50px; } }
+.told[data-tight] .more { visibility: hidden; }
 @media (min-width: 720px) and (max-height: 759px) { .title { --fit: .6; } .top-screen { min-height: 716px; } .quick { height: 54px; margin-top: 10px; } .quick textarea { padding-top: 8px; } }
 /* 코드가 오기 전 제목 크기. lib/stage.ts가 맞출 크기를 화면 높이별로 재서 적었다 */
 @media (max-width: 719px) and (min-height: 740px) and (max-height: 784px) { .title { --fit: .76; } }
@@ -279,3 +280,4 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 @media (min-width: 720px) and (max-height: 759px) { .top-screen.show { height: auto; min-height: 0; } .show .stage { height: calc(100svh - 132px); min-height: 508px; } .front.done .quick { order: -1; margin-bottom: 2px; } .show .stage { --seat: clamp(92px, 15.5svh, 118px); } .shelf { min-height: 52px; } .seat { margin-top: 1.2svh; } .all { min-height: 44px; margin-top: 8px; } .front { min-height: 128px; padding-top: 10px; padding-bottom: 10px; gap: 6px; } }
 @media (min-width: 720px) and (max-width: 1099px) { .show .scene:not(.playing) h1 { font-size: calc(min(6.8vw, 8.3svh) * var(--fit, 1)); } }
 .under header .origin { margin-top: 10px; padding-bottom: 0; } /* 바로 위 '이번 주' 줄과 겹치지 않게 */
+@media (max-width: 719px) and (max-height: 599px) { .told .big { max-width: none; font-size: min(7vw, 27px); } .told .more { font-size: 16px; } }

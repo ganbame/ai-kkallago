@@ -144,3 +144,10 @@ test('끝까지 본 주제로 돌아오면 되풀이하지 않는다. 서버가 
 test('앱 이름이 없는 글을 넣으면 찾지 못했다고 알린다', async ({ page }) => {
   await page.goto('/check'); await page.fill('#paste', '오늘 날씨가 참 맑아요. 산책하기 좋겠어요.'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.out')).toContainText('앱 이름을 찾지 못했어요'); await expect(page.locator('.next')).toContainText('앱 이름만 적어서 다시 찾아보세요');
 });
+for (const [width, height] of [[390, 664], [375, 553]]) test(`낮은 휴대폰에서도 드러난 말을 앱이 가리지 않는다 (${width}x${height})`, async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width, height } });
+  for (const t of ['luxury', 'podcasts', 'movies']) {
+    await page.goto(`/${t}`); await at(page, 'wait'); await page.locator('.shelf').last().press('Enter'); await at(page, 'told'); await page.waitForTimeout(1200);
+    const gap = await page.evaluate(() => { const S = [...document.querySelectorAll('.scene')].at(-1)!, end = [...S.querySelectorAll('.told.on .big, .told.on:not([data-tight]) .more')].map(e => e.getBoundingClientRect().bottom); return S.querySelector('.hero img')!.getBoundingClientRect().top - Math.max(...end); }); expect(gap, t).toBeGreaterThan(0);
+  }
+});

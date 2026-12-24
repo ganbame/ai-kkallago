@@ -6,7 +6,7 @@ import { TILT, floorSize, rise, type Pose } from './stage.ts';
 
 export type Step = 'enter' | 'wait' | 'fall' | 'told' | 'end'; // 위에서 내려옴, 선반에서 기다림, 떨어짐, 드러남, 막이 내림
 export type PlayOptions = { cast: { id: string; dead: boolean }[]; onStep: (act: number, step: Step) => void; onDark: (dark: boolean) => void; onOpen: (id: string, el: HTMLElement) => void };
-type Actor = Pose & { id: string; dead: boolean; el: HTMLElement; tag: HTMLElement; shadow: HTMLElement; vy: number; down: boolean; side: number; tw: number }; // side: 넘어지는 쪽, tw: 바닥에 적는 말의 폭
+type Actor = Pose & { id: string; dead: boolean; el: HTMLElement; tag: HTMLElement; shadow: HTMLElement; vy: number; down: boolean; side: number; tw: number; fit: number }; // side: 넘어지는 쪽, tw: 바닥에 적는 말의 폭, fit: 드러난 말 아래 남는 자리에 맞는 크기
 
 const BEAT = 300, TIP = 260; // 멀쩡히 서 있는 시간, 기울기 시작해서 정체가 드러나기까지의 시간
 const HOLD = { dead: 3600, live: 2300 }; // 드러난 말을 읽는 시간
@@ -17,7 +17,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), 
 export function runPlay(root: HTMLElement, o: PlayOptions) {
   const one = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!, seat = one('.seat'), shelf = one('.shelf'), pool = one('.pool'), dim = one('.dim');
   const lean = (b: Actor, ms: number) => { const t = ms / 1000; b.a = b.side * TILT * (1 - Math.exp(-4.6 * t) * Math.cos(12.5 * t)); b.y = floor - rise(b.s, b.a); }; // 휘청하고 넘어갔다가 비스듬히 멈춘다. 이름이 읽히게 다 눕히지는 않는다
-  const cast: Actor[] = o.cast.map(({ id, dead }, i) => ({ id, dead, el: one(`[data-app="${id}"]`), tag: one(`[data-tag="${id}"]`), shadow: one(`[data-shadow="${id}"]`), x: 0, y: 0, s: 1, a: 0, vy: 0, down: false, side: i ? -1 : 1, tw: 0 }));
+  const cast: Actor[] = o.cast.map(({ id, dead }, i) => ({ id, dead, el: one(`[data-app="${id}"]`), tag: one(`[data-tag="${id}"]`), shadow: one(`[data-shadow="${id}"]`), x: 0, y: 0, s: 1, a: 0, vy: 0, down: false, side: i ? -1 : 1, tw: 0, fit: 0 }));
   let W = 0, H = 0, floor = 0, size = 1, small = 1, seatX = 0, seatY = 0, shelfY = 0; // 선반 위 앱의 크기와 자리, 바닥에서 비켜난 앱의 크기
   let act = 0, step: Step = 'wait', clock = 0, ground = 0, dark = false, touched = false, paused = false, raf = 0, last = 0;
   let dip = 0, dipV = 0, hop = 0, hopV = 0, pull = { x: 0, y: 0 }, hand: null | { id: number; x: number; y: number; moved: number } = null, ate = false;
@@ -27,7 +27,12 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
     W = root.clientWidth; H = root.clientHeight; floor = H - parseFloat(getComputedStyle(root).getPropertyValue('--floor'));
     size = seat.offsetWidth; small = floorSize(W, H); seatX = r.left - box.left + r.width / 2; seatY = r.top - box.top + r.height / 2; shelfY = seatY + size / 2 + parseFloat(getComputedStyle(seat).marginBottom);
     root.style.setProperty('--s', `${size}px`); pool.style.transform = `translate3d(${W / 2 - 280}px,0,0)`; dim.style.transform = `translate3d(${-W / 2}px,0,0)`;
-    cast.forEach((b, i) => { b.tw = b.tag.offsetWidth; if (b.down) { b.y += floor - old; if (i < act) b.x = slot(i); } else { b.x = seatX; b.s = size; if (step === 'wait' || i > act) b.y = seatY; } });
+    cast.forEach((b, i) => { b.tw = b.tag.offsetWidth; if (b.down) { b.y += floor - old; if (i < act) b.x = slot(i); } else { b.x = seatX; b.s = size; if (step === 'wait' || i > act) b.y = seatY; } b.fit = fitOf(i, box.top); });
+  }
+  // 낮은 화면에서 긴 말이 드러나면 앱이 그 아래 자리에 맞게 작아진다. 그래도 좁으면 덧붙인 말(.more)을 뺀다
+  function fitOf(i: number, top: number) {
+    const told = root.querySelectorAll<HTMLElement>('.told')[i], [big, more] = [told.querySelector('.big')!, told.querySelector('.more')!]; delete told.dataset.tight;
+    const f = (e: Element) => Math.min(size, (floor - (e.getBoundingClientRect().bottom - top) - 8) / (2 * rise(1, TILT))), a = f(more); if (a >= 56) return a; told.dataset.tight = ''; return Math.max(44, f(big));
   }
   // 이야기가 끝난 앱은 가운데를 비우고 왼쪽, 오른쪽으로 비켜선다
   const slot = (i: number) => W / 2 + (i ? 1 : -1) * (W < 720 ? W / 3 : Math.min(W * 0.24, 330));
@@ -60,11 +65,12 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
       if (hand) { dip = Math.max(0, b.y + size / 2 - shelfY); dipV = 0; } else if (!up && was < seatY - 1) dipV = 90;
       if (act === 0 && !touched && !document.hidden && clock > AUTO) press();
     } else if (step === 'fall') {
+      b.s += (b.fit - b.s) * (1 - Math.exp(-dt * 9));
       if (!ground) { b.vy += g * dt; b.y += b.vy * dt; b.a *= Math.exp(-dt * 8); b.x += (W / 2 - b.x) * Math.min(1, dt * 8); if (b.y >= floor - b.s / 2) { b.y = floor - b.s / 2; if (b.vy > 420) { hopV = -90; b.vy *= -0.2; } else { b.vy = 0; b.a = 0; ground = clock; } } }
       else if (!b.dead) { if (clock - ground > 140) tell(); }
       else { const t = clock - ground - BEAT; if (t > 0) { light(true); lean(b, t); } if (t > TIP) tell(); }
     } else if (step === 'told') {
-      if (b.dead) lean(b, TIP + clock); else { b.a = 0; b.y = floor - b.s / 2; }
+      b.s += (b.fit - b.s) * (1 - Math.exp(-dt * 9)); if (b.dead) lean(b, TIP + clock); else { b.a = 0; b.y = floor - b.s / 2; }
       if (clock > (b.dead ? HOLD.dead : HOLD.live)) return next();
     }
     const e = 1 - Math.exp(-dt * 7); cast.forEach((c, i) => { if (i >= act) return; c.x += (slot(i) - c.x) * e; c.s += (small - c.s) * e; c.a = c.dead ? c.side * TILT : 0; c.y = floor - rise(c.s, c.a) + Math.min(0, hop); });
