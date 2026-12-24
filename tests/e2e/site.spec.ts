@@ -110,3 +110,6 @@ test('서버가 그린 화면에도 이번 주 답이 들어 있고, 홈 화면 
   const html = await (await request.get('http://localhost:4402/app/balaan')).text(); expect(html).toContain('발란과 머스트잇, 트렌비가 좋아요'); expect(html).not.toContain('AI 답을 받고 있어요');
   expect((await request.get('/manifest.webmanifest')).status()).toBe(200); expect((await request.get('/icon-192.png')).status()).toBe(200); expect((await request.get('/api/cal/none')).status()).toBe(404);
 });
+test('앱 이름이 없는 글을 넣으면 찾지 못했다고 알린다', async ({ page }) => {
+  await page.goto('/check'); await page.fill('#paste', '오늘 날씨가 참 맑아요. 산책하기 좋겠어요.'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.out')).toContainText('앱 이름을 찾지 못했어요'); await expect(page.locator('.next')).toContainText('앱 이름만 적어서 다시 찾아보세요');
+});
