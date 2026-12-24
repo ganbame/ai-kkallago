@@ -5,7 +5,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 SRC, OUT = 'node_modules/wanted-sans/fonts/variable/WantedSansVariable.ttf', 'app/fonts/site.woff2'
-files = [f for p in ('app/**/*.tsx', 'components/*.tsx', 'lib/*.ts', 'lib/*.mjs', 'data/*.json') for f in glob.glob(p, recursive=True)]
+files = [f for p in ('app/**/*.tsx', 'components/*.tsx', 'lib/*.ts', 'lib/*.mjs', 'data/*.json') for f in glob.glob(p, recursive=True) if 'app-names' not in f] # 붙여 넣은 글에만 나오는 이름의 글자는 나중에 받는다
 chars = {c for f in files for c in open(f, encoding='utf8').read() if ord(c) > 0x1f} | {chr(c) for c in range(0x20, 0x7f)}
 if '--check' in sys.argv:
     have = TTFont(OUT).getBestCmap(); full = TTFont(SRC).getBestCmap(); miss = sorted(c for c in chars if ord(c) in full and ord(c) not in have)

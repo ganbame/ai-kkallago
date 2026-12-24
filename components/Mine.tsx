@@ -8,7 +8,7 @@ import { Props, Words, calmNow, type Open } from './Stage.tsx';
 // 붙여 넣은 글을 크게 펼친다. 끝난 앱은 글에서 빠져 바닥으로 떨어지고, 빈칸이 남는다
 export function Mine({ r, text, today, open, still }: { r: Found; text: string; today: string; open: Open; still: boolean }) {
   const el = useRef<HTMLDivElement>(null), ctl = useRef<ReturnType<typeof runStage>>(null), [on, setOn] = useState(false), [dark, setDark] = useState(false), [gone, setGone] = useState(false), fn = useRef(open); fn.current = open;
-  const n = r.dead.length + r.alive.length, d = r.dead.length, end = r.dead.some(e => isOver(e, today)) ? '끝난 앱' : '곧 끝나는 앱', seen = new Set<string>();
+  const n = r.dead.length + r.alive.length, d = r.dead.length, over = r.dead.filter(e => isOver(e, today)).length, end = over === d ? '끝난 앱' : over ? '끝났거나 곧 끝나는 앱' : '곧 끝나는 앱', seen = new Set<string>();
   const all = r.rest.length ? '확인한 앱' : '앱';
   const title = n === 1 ? `${eun(d ? r.dead[0].n : fullName(r.alive[0]))} ${d ? end : '쓸 수 있는 앱'}` : d ? `${all} ${n}개 중 ${d}개는 ${end}` : `${all} ${n}개 모두 쓸 수 있는 앱`;
   useEffect(() => {

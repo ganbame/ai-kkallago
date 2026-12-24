@@ -5,12 +5,12 @@ for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640
   await page.setViewportSize(size); await page.goto('/'); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱');
   await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
   const [icon, tag, box] = await Promise.all(['[data-app=balaan] img', '[data-tag=balaan]', '.stage'].map(s => page.locator(s).first().boundingBox()));
-  expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.cap')).toContainText('파산하고 299일 뒤, 제미나이'); await expect(page.locator('.cap a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//);
+  expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.cap')).toContainText('발란, 파산하고 299일 뒤에도 제미나이가 추천했어요'); await expect(page.locator('.cap .what')).toContainText('끝난 앱인지 찾아 줘요'); await expect(page.locator('.cap a').first()).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//);
   const turn = await page.locator('[data-app=balaan]').evaluate(e => { const m = new DOMMatrix(e.style.transform); return Math.abs(Math.atan2(m.b, m.a)); }); expect(turn).toBeLessThan(0.05); // 이름이 바로 읽히게 선다
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0); expect(bad).toEqual([]);
 });
 test('주제를 바꾸면 주소와 앱이 바뀌고, 뒤로 가면 돌아온다', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('link', { name: '팟캐스트', exact: true }).click(); await expect(page).toHaveURL(/\/podcasts$/); await expect(page.locator('h1')).toHaveCount(1); await expect(page.locator('h1')).toContainText('12개 중 3개는'); await page.goBack(); await expect(page.locator('h1').last()).toContainText('15개 중 2개는');
+  await page.goto('/'); await page.locator('.tabs').getByRole('link', { name: '팟캐스트', exact: true }).click(); await expect(page).toHaveURL(/\/podcasts$/); await expect(page.locator('h1')).toHaveCount(1); await expect(page.locator('h1')).toContainText('12개 중 3개는'); await page.goBack(); await expect(page.locator('h1').last()).toContainText('15개 중 2개는');
 });
 test('앱을 누르면 이야기가 펼쳐지고 Esc로 닫힌다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await page.locator('[data-app=balaan]').click(); const d = page.getByRole('dialog', { name: '발란' }); await expect(d).toBeVisible(); await expect(page).toHaveURL(/\/app\/balaan$/); await expect(d).toContainText('네이버 AI 탭은'); await expect(d).toContainText('답 50편 중 22편이 추천했고'); await expect(page).toHaveTitle(/발란, 아직 쓸 수 있나요/);
@@ -21,7 +21,7 @@ test('떨어진 앱을 던지면 그 자리에 남고, 누른 것으로 치지 �
   await page.mouse.move(a.x + 30, a.y + 30); await page.mouse.down(); await page.mouse.move(a.x - 120, a.y - 160, { steps: 8 }); await page.mouse.move(a.x - 260, a.y - 120, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(2600); const b = await at(); expect(a.x - b.x).toBeGreaterThan(80); expect(Math.abs(b.y + b.height - a.y - a.height)).toBeLessThan(12); await expect(page.getByRole('dialog')).toBeHidden();
 });
 test('키보드만으로 앱을 열고 닫으면 그 앱으로 돌아온다', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await page.locator('[data-app=kream]').focus(); await page.keyboard.press('Enter'); await expect(page.getByRole('dialog', { name: '크림' })).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('[data-app=kream]')).toBeFocused();
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await page.waitForTimeout(1200); await page.locator('[data-app=kream]').focus(); await page.keyboard.press('Enter'); await expect(page.getByRole('dialog', { name: '크림' })).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('[data-app=kream]')).toBeFocused();
 });
 test('받은 답을 넣으면 끝난 앱을 찾고, 다시 물어볼 말을 복사한다', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto('/check'); await page.fill('#paste', '오디오북은 윌라와 오디오클립이 좋아요.'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click();
@@ -34,7 +34,7 @@ test('목록에 없는 앱도 이름을 찾아 스토어로 이어 준다', asyn
   await expect(page.locator('.rest li b')).toHaveText(['시그널', '라인']); await expect(page.getByRole('link', { name: '시그널 스토어에서 찾기' })).toHaveAttribute('href', /play\.google\.com\/store\/search\?.*%EC%8B%9C%EA%B7%B8%EB%84%90/); await expect(page.locator('.reask p')).toContainText('시그널, 라인은 지금 쓸 수 있는 앱인지');
 });
 test('GenRank.com에 새 주가 나오면 이어 세고, 못 받으면 저장한 값을 쓴다', async ({ page }) => {
-  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.under h2')).toContainText('1,209일'); await expect(page.locator('.under header')).toContainText('66번 추천했어요. 최근 1주는 자동으로 셌어요'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
+  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.soon h2')).toContainText('AI 3곳 중 2곳이 추천한 앱이'); await expect(page.locator('.soon .lead')).toContainText('1곳만 끝난다고 알려 줬어요'); await expect(page.locator('.under h2')).toContainText('1,209일'); await expect(page.locator('.under header')).toContainText('66번 추천했어요. 최근 1주는 자동으로 셌어요'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
   await page.goto('http://localhost:4401/luxury'); await expect(page.locator('.foot')).toContainText('2026년 12월 20일에 시작한 주까지'); await expect(page.locator('.foot')).not.toContainText('확인했어요');
 });
 test('앱마다 자기 주소, 제목, 공유 그림이 있다', async ({ page, request }) => {
@@ -49,7 +49,7 @@ test('쓰는 앱을 고르면 끝난 앱이 떨어지고, 다시 오면 내 앱�
   await page.setViewportSize(phone); await page.goto('/my'); await page.getByRole('link', { name: '쓰는 앱 고르기' }).click();
   for (const n of ['유튜브', '멜론', '바이브', '오디오클립']) await page.locator('.grid').getByRole('button', { name: n, exact: true }).click(); await page.getByLabel('없는 앱은 이름을 적어 주세요').fill('노션'); await page.getByRole('button', { name: '담기', exact: true }).click(); await expect(page.locator('.bar')).toContainText('5개 골랐어요');
   await page.getByRole('button', { name: '끝난 앱 보기' }).click(); await expect(page.locator('h1').last()).toContainText('5개 중에서 2개는 끝났거나 끝나는 앱'); await expect(page.locator('.scene').last().locator('[data-tag=audioclip]')).toHaveClass(/on/, { timeout: 9000 });
-  await expect(page.getByRole('link', { name: '캘린더에 끝나는 날 넣기' })).toHaveAttribute('href', /^data:text\/calendar/); await page.goto('/'); await expect(page.locator('h1').last()).toContainText('내가 쓰는 앱 5개'); await page.getByRole('link', { name: '명품', exact: true }).click(); await expect(page.locator('h1').last()).toContainText('15개 중 2개는');
+  const cal = page.locator('#pick .cal'); await expect(cal).toHaveAttribute('href', '/api/cal/vibe'); const ics = await page.request.get('/api/cal/vibe'); expect(ics.headers()['content-type']).toContain('text/calendar'); expect(await ics.text()).toContain('DTSTART;VALUE=DATE:20261231'); await page.goto('/'); await expect(page.locator('h1').last()).toContainText('내가 쓰는 앱 5개'); await page.getByRole('link', { name: '명품', exact: true }).click(); await expect(page.locator('h1').last()).toContainText('15개 중 2개는');
   await page.evaluate(() => localStorage.setItem('kkallago.my', JSON.stringify({ ids: ['melon', 'audioclip'], seen: [] }))); await page.goto('/'); await expect(page.locator('.ask').last()).toHaveText('지난번 뒤로 앱 1개가 끝났어요');
 });
 test('이번 주 AI 답을 GenRank.com에서 받아 보여 주고, 늦거나 못 받으면 알린다', async ({ page }) => {
@@ -100,4 +100,13 @@ test('내 앱을 몇 개만 담으면 한 줄로 모이고, 끝난 앱은 그대
     const box = await page.evaluate(() => { const S = [...document.querySelectorAll('.scene')].at(-1)!, t = S.querySelector('h1')!.getBoundingClientRect(); return { top: t.top, live: [...S.querySelectorAll('.app:not(.fell) img')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, y: r.top + r.height / 2 }; }).sort((a, b) => a.l - b.l), fell: S.querySelectorAll('.tag.on').length }; });
     expect(box.fell).toBe(ids.filter(x => ['audioclip', 'pocket', 'vibe'].includes(x)).length); expect(box.live[0].l).toBeGreaterThanOrEqual(0); expect(box.live.at(-1)!.r).toBeLessThanOrEqual(390); for (const [i, a] of box.live.entries()) { expect(a.b).toBeLessThan(box.top); if (i) expect(a.l).toBeGreaterThan(box.live[i - 1].r); expect(Math.abs(a.y - box.live[0].y)).toBeLessThan(12); }
   }
+});
+test('앞으로 끝나는 앱과 숫자마다 GenRank.com 원문이 이어진다', async ({ page }) => {
+  await page.goto('/'); await expect(page.locator('.soon h2')).toContainText('AI 6곳 중 5곳이 추천한 앱이'); await expect(page.locator('.soon .lead a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\/productivity-todo-best-general$/);
+  await expect(page.locator('.under li .origin a')).toHaveCount(9); await expect(page.locator('.piles .rare')).toContainText('33개 중 8개'); await expect(page.locator('.piles .why')).toContainText('7편 중 6편'); for (const a of await page.locator('.origin a').all()) await expect(a).toHaveAttribute('href', /^https:\/\/www\.genrank\.com\/ko-kr\/q\//);
+  await page.goto('/check'); await page.fill('#paste', '할 일은 Microsoft To Do, 책은 오디오클립과 윌라'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.mine h3')).toContainText('앱 3개 중 2개는 끝났거나 곧 끝나는 앱'); await expect(page.locator('.found li').first()).toContainText('AI 6곳 중 5곳이 말했어요'); await expect(page.getByRole('link', { name: '같은 질문에 많이 나온 밀리의서재 보기' })).toBeVisible();
+});
+test('서버가 그린 화면에도 이번 주 답이 들어 있고, 홈 화면 아이콘이 있다', async ({ request }) => {
+  const html = await (await request.get('http://localhost:4402/app/balaan')).text(); expect(html).toContain('발란과 머스트잇, 트렌비가 좋아요'); expect(html).not.toContain('AI 답을 받고 있어요');
+  expect((await request.get('/manifest.webmanifest')).status()).toBe(200); expect((await request.get('/icon-192.png')).status()).toBe(200); expect((await request.get('/api/cal/none')).status()).toBe(404);
 });

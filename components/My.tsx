@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { dayOf, isOver } from '../lib/facts.ts';
+import { LIVE } from './Live.tsx';
 import { FIRST, REST, appOf, calendar, idOf, type MyApp } from '../lib/my.ts';
 
-export const Cal = ({ e, today }: { e: NonNullable<MyApp['dead']>; today: string }) => !isOver(e, today) && <a className="cal" href={calendar(e)} download={`${e.n} 끝나는 날.ics`}>캘린더에 끝나는 날 넣기</a>;
+// 서버가 있으면 진짜 파일 주소를 쓴다. 아이폰은 data: 주소를 열지 못할 때가 있다
+export const Cal = ({ e, today }: { e: NonNullable<MyApp['dead']>; today: string }) => !isOver(e, today) && <a className="cal" href={LIVE.off ? `data:text/calendar;charset=utf-8,${encodeURIComponent(calendar(e))}` : `/api/cal/${e.id}`} download={`${e.n} 끝나는 날.ics`}>캘린더에 끝나는 날 넣기</a>;
 // 쓰는 앱 고르기. 끝난 앱도 표시 없이 섞여 있고, 다 고르면 무대에서 떨어진다
 export function Pick({ ids, today, onSave }: { ids: string[]; today: string; onSave: (ids: string[]) => void }) {
   const [L, setL] = useState(ids), [more, setMore] = useState(false), [name, setName] = useState(''), box = useRef<HTMLUListElement>(null), was = ids.join(); useEffect(() => setL(ids), [was]); // eslint-disable-line react-hooks/exhaustive-deps

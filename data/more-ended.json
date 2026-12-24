@@ -1,5 +1,50 @@
 [
  {
+  "id": "mstodo",
+  "n": "마이크로소프트 투두",
+  "full": "Microsoft To Do",
+  "as": [
+   "Microsoft To Do",
+   "마이크로소프트 To Do",
+   "마이크로소프트 투 두",
+   "MS To Do",
+   "MS 투두",
+   "MS 투 두"
+  ],
+  "d": "2027-06-30",
+  "kind": "종료",
+  "by": "마이크로소프트 고객지원",
+  "url": "https://support.microsoft.com/en-us/planner/to-do-to-planner"
+ },
+ {
+  "id": "hobi",
+  "n": "호비 아이챌린지",
+  "as": [
+   "호비앱",
+   "호비 앱",
+   "아이챌린지"
+  ],
+  "d": "2027-02-28",
+  "kind": "종료",
+  "by": "아이챌린지 공지",
+  "url": "https://m.i-challenge.co.kr/Customer/Notice/View.asp?NoticeIndex=26397"
+ },
+ {
+  "id": "nest",
+  "n": "구글 네스트",
+  "as": [
+   "Google Nest",
+   "구글 네스트 앱",
+   "Nest 앱",
+   "네스트 앱"
+  ],
+  "d": "2027-01-25",
+  "kind": "종료",
+  "by": "9to5Google",
+  "url": "https://9to5google.com/2026/11/20/nest-app-google-assistant/",
+  "to": "구글 홈"
+ },
+ {
   "id": "baedalmyeongsu",
   "n": "배달의명수",
   "as": [
@@ -179,8 +224,7 @@
   "d": "2025-07-08",
   "kind": "종료",
   "by": "모질라 고객센터",
-  "url": "https://support.mozilla.org/en-US/kb/forum-response-pocket-decommission",
-  "no": " ?(?:와이파이|캐스트|북|몬|용)|(?: Casts?| WiFi| Wi-Fi| Option)"
+  "url": "https://support.mozilla.org/en-US/kb/forum-response-pocket-decommission"
  },
  {
   "id": "fakespot",
@@ -202,7 +246,8 @@
   "d": "2025-05-05",
   "kind": "종료",
   "by": "톰스하드웨어",
-  "url": "https://www.tomshardware.com/software/video-conferencing/microsoft-finally-retires-skype-after-22-years-of-service"
+  "url": "https://www.tomshardware.com/software/video-conferencing/microsoft-finally-retires-skype-after-22-years-of-service",
+  "to": "팀즈"
  },
  {
   "id": "naverpost",

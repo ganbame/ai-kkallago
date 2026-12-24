@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AIS, APPS, asked, day, dayOf, deadIn, endedOf, eun, genrank, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
+import { AIS, APPS, asked, day, dayOf, deadIn, endedOf, eun, genrank, i_, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
 import { SAMPLE } from '../lib/check.ts';
 import { MY, appOf, type MyApp } from '../lib/my.ts';
 import { runStage } from '../lib/stage.ts';
@@ -43,10 +43,10 @@ function lines(t: Topic, today: string): Line {
   return [`${n}개 중 ${dead.length}개는`, dead.some(a => isOver(endedOf(a.id)!, today)) ? '끝난 앱' : '곧 끝나는 앱'];
 }
 // 떨어진 앱을 AI가 뭐라고 추천했는지, 영화 자막처럼 무대 아래에 뜬다
-function Caption({ t, id, on }: { t: Topic; id?: string; on: boolean }) {
+function Caption({ t, id, on, pick }: { t: Topic; id?: string; on: boolean; pick: (k: string) => void }) {
   const e = id ? endedOf(id) : undefined, q = e?.quote[t.k];
-  return <div className="cap" aria-live="off">{q ? <p key={e.id}><span className="who"><Words text={`${since(e, q.week)}, ${AIS[q.ai]}`} on={on} gap={40} /></span><q><Words text={`“${q.text}”`} on={on} from={5} gap={40} /></q><a className={on ? 'w on' : 'w'} href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(q.week, false)} 주 원문 보기</a></p>
-    : <p><a href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(t.weeks.at(-1)!, false)} 주 원문 보기</a></p>}</div>;
+  return <div className="cap" aria-live="off">{q ? <p key={e.id}><span className="who"><Words text={`${e.n}, ${since(e, q.week)}에도 ${i_(AIS[q.ai])} 추천했어요`} on={on} gap={40} /></span><q><Words text={`“${q.text}”`} on={on} from={5} gap={40} /></q><a className={on ? 'w on' : 'w'} href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(q.week, false)} 주 원문 보기</a></p>
+    : <p><a href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(t.weeks.at(-1)!, false)} 주 원문 보기</a></p>}<p className="what"><span>AI가 추천한 앱이 <i>이미 </i>끝난 앱인지 찾아 줘요.</span> <a href="/my" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick('my'); }}>쓰는 앱 담아 두기</a></p></div>;
 }
 export function useAway<T extends HTMLElement>() {
   const box = useRef<T>(null), [away, set] = useState(false);
@@ -75,7 +75,7 @@ function myView(ids: string[], news: number, today: string): View {
 }
 function MyCaption({ ids, today }: { ids: string[]; today: string }) {
   const e = ids.map(appOf).filter(a => a?.dead).map(a => a!.dead!).sort((a, b) => b.d.localeCompare(a.d))[0];
-  return <div className="cap"><p>{e ? <><span className="who">{eun(e.n)}</span><q>{dayOf(e)}에 {isOver(e, today) ? `${e.kind}됐어요` : '끝나요'}</q><a href={e.url} target="_blank" rel="noreferrer">{e.by}에서 확인하기</a></> : <q>{ids.length ? '다시 오면 그사이 끝난 앱부터 보여 줄게요' : '끝난 앱을 고르면 이 무대에서 떨어져요'}</q>}</p></div>;
+  return <div className="cap"><p>{e ? <><span className="who">{eun(e.n)}</span><q>{dayOf(e)}에 {isOver(e, today) ? (e.kind === '파산' ? '파산했어요' : `${e.kind}됐어요`) : '끝나요'}</q><a href={e.url} target="_blank" rel="noreferrer">{e.by}에서 확인하기</a></> : <q>{ids.length ? '다시 오면 그사이 끝난 앱부터 보여 줄게요' : '끝난 앱을 고르면 이 무대에서 떨어져요'}</q>}</p></div>;
 }
 export type My = { ids: string[]; news: number; rev: number };
 type Entry = { k: string; id: number; rev: number; first: boolean };
@@ -93,5 +93,5 @@ export const Stage = memo(function Stage({ topics, k, pick, today, open, still, 
     <nav className="tabs" aria-label="주제">{[...topics.map(t => [t.k, t.t]), ['my', '내 앱']].map(([key, t]) => <a key={key} href={`/${key}`} aria-current={key === k ? 'page' : undefined} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(key); }}>{t}</a>)}</nav>
     {list.map(({ k: key, id, first }, i) => { const t = topics.find(t => t.k === key), live = i === list.length - 1, v = t ? topicView(t, today, run) : myView(my.ids, my.news, today); return <Fragment key={id}>{!first && live && <i className="edge" style={{ '--c': v.c } as CSSProperties} />}<Scene v={v} first={first} old={!live} open={open} still={still || away || !live} lit={live && at.on ? lit : undefined}
       onLand={() => { if (!live) return; clearTimeout(land.current); land.current = window.setTimeout(() => setCap(c => (c.k === key && c.on ? c : { k: key, i: 0, on: true })), 420); }} onTouch={x => { const n = talk.indexOf(x); if (live && n >= 0) setCap({ k: key, i: n, on: true, hands: true }); }} /></Fragment>; })}
-  </div>{now ? <Caption t={now} id={lit} on={at.on} /> : <MyCaption ids={my.ids} today={today} />}</section>;
+  </div>{now ? <Caption t={now} id={lit} on={at.on} pick={pick} /> : <MyCaption ids={my.ids} today={today} />}</section>;
 });

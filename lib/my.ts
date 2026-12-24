@@ -28,7 +28,7 @@ function tile(n: string) {
 // 끝나는 날을 캘린더에 넣는 파일. 사흘 전에 알린다
 export function calendar(e: Dead) {
   const d = e.d.replaceAll('-', ''), next = new Date(Date.parse(e.d) + 864e5).toISOString().slice(0, 10).replaceAll('-', '');
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kkallago//KO', 'BEGIN:VEVENT', `UID:${e.id}-${d}@kkallago`, `DTSTAMP:${d}T000000Z`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${e.n} 끝나는 날`, `DESCRIPTION:필요한 자료를 미리 옮겨 두세요. ${e.url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${e.n} 사흘 뒤에 끝나요`, 'TRIGGER:-P3D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'))}`;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kkallago//KO', 'BEGIN:VEVENT', `UID:${e.id}-${d}@kkallago`, `DTSTAMP:${d}T000000Z`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${e.n} 끝나는 날`, `DESCRIPTION:필요한 자료를 미리 옮겨 두세요. ${e.url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${e.n} 사흘 뒤에 끝나요`, 'TRIGGER:-P3D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 // 고르기 화면에 먼저 보여 줄, 많이 쓰는 앱. 끝난 앱도 표시 없이 섞는다
 export const FIRST = 'youtube netflix karrot melon coupangplay ytmusic spotify tving bunjang millie genie wavve disney joongna vibe kream watcha naverplus ssg audioclip flo applemusic welaaa lotteon navertv yes24 soldout podbbang serieson skype mustit kakaotv trenbe pocket balaan'.split(' ');

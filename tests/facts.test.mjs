@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import * as F from '../lib/facts.ts';
 import { judge } from '../lib/judge.mjs';
 import { KNOWN_DEAD, SAMPLE, check, pieces, plain } from '../lib/check.ts';
-import { addWeek, clean, genrankUrl, kst, sayOf } from '../lib/genrank.ts';
+import { addWeek, before, clean, countSoon, genrankUrl, kst, sayOf } from '../lib/genrank.ts';
 import * as M from '../lib/my.ts';
 
 test('답을 가리는 규칙: 추천, 종료 알림, 주의, 말 없음', () => {
@@ -96,5 +96,38 @@ test('내 앱: 담고, 다시 오면 그사이 끝난 앱을 센다', () => {
   assert.match(M.appOf('x:노션').img, /^data:image\/svg/); assert.ok(!decodeURIComponent(M.appOf('x:<b>a').img).includes('<b>'), '적은 이름이 그림 코드로 끼어들지 못한다'); assert.equal(M.appOf('x:'), null); assert.equal(M.appOf('nope'), null);
   box.set('kkallago.my', '{깨진 값'); assert.deepEqual(M.load(), { ids: [], seen: [] }); box.set('kkallago.my', '{"ids":[1,null,"melon"]}'); assert.deepEqual(M.load().ids, ['melon']);
   for (const id of [...M.FIRST, ...M.REST]) assert.ok(M.appOf(id), id); assert.equal(new Set([...M.FIRST, ...M.REST]).size, M.FIRST.length + M.REST.length);
-  const c = decodeURIComponent(M.calendar(M.appOf('vibe').dead)); assert.match(c, /DTSTART;VALUE=DATE:20261231\r\n/); assert.match(c, /DTEND;VALUE=DATE:20270101/); assert.match(c, /TRIGGER:-P3D/);
+  const c = M.calendar(M.appOf('vibe').dead); assert.match(c, /DTSTART;VALUE=DATE:20261231\r\n/); assert.match(c, /DTEND;VALUE=DATE:20270101/); assert.match(c, /TRIGGER:-P3D/);
+});
+test('한 답에 여러 앱의 끝난 이야기가 섞여도 그 앱의 것만 본다', () => {
+  const told = s => Object.fromEntries(check(s).dead.map(e => [e.id, e.told]));
+  assert.deepEqual(told('포켓은 종료됐고 오디오클립은 무료로 들을 수 있어요.'), { pocket: true, audioclip: false }); assert.deepEqual(told('포켓과 스카이프는 모두 종료됐어요.'), { pocket: true, skype: true });
+  assert.deepEqual(told('오디오클립은 서비스 종료 없이 계속 쓸 수 있어요.'), { audioclip: false }); assert.deepEqual(told('발란은 더 이상 가품 걱정을 하지 않아도 돼요.'), { balaan: false }); assert.deepEqual(told('스카이프는 지난해 5월에 운영을 마쳤어요.'), { skype: true });
+});
+test('이름이 흔한 낱말인 앱은 다른 뜻일 때 앱으로 보지 않는다', () => {
+  for (const s of ['오즈모 포켓과 포켓 와이파이를 챙겼어요', '포켓에 넣기 좋은 크기', '바이브 코딩으로 만들었어요', '크림 파스타는 크림이 되직해야 맛있어요', '당근 케이크에는 당근을 갈아 넣어요']) assert.deepEqual(check(s).marks, [], s);
+  assert.deepEqual(check('중고 거래 앱은 당근이나 크림이 좋아요').alive, ['karrot', 'kream']);
+});
+test('이름만 적은 글은 하나씩 나누고, 줄글 속 유명한 앱도 찾는다', () => {
+  const r = check('11번가, 티몬, 싸이월드, 스카이프'); assert.deepEqual(r.rest, ['11번가', '티몬', '싸이월드']); assert.deepEqual(r.dead.map(e => e.id), ['skype']);
+  assert.deepEqual(check('길 찾을 때는 네이버 지도와 카카오맵이면 충분해요. 운전할 때는 티맵을 쓰세요.').rest, ['네이버 지도', '카카오맵', '티맵']); assert.deepEqual(check('집 구할 때는 직방').rest, ['직방']);
+});
+test('지어서 쓴 AI 답 90편에서 끝난 앱과 이름을 찾는다', () => {
+  const L = JSON.parse(readFileSync('tests/cases.json', 'utf8')); let want = 0, got = 0; assert.equal(L.length, 90);
+  for (const c of L) { const r = check(plain(c.text), c.text), n = r.dead.length + r.alive.length + r.rest.length; if (c.none) assert.equal(n, 0, `${c.id}: ${r.rest}`); want += c.dead.length; got += Math.min(r.dead.length, c.dead.length); assert.ok(r.dead.length <= c.dead.length, `${c.id}번에서 멀쩡한 앱을 끝났다고 했다`); if (c.id !== 12) assert.equal(r.dead.filter(e => e.told).length, c.told.length, `${c.id}번 종료 알림`); } // 12번은 영어로만 적은 Mint. 통신사 이름(Mint Mobile)과 헷갈려서 일부러 찾지 않는다
+  assert.ok(got >= want - 1, `${got}/${want}`);
+});
+test('새 주가 없어도 마지막 주는 받은 답으로 다시 세고, 끝날 앱을 몇 곳이 추천했는지도 센다', () => {
+  const t = F.topicOf('luxury'), mk = (id, s) => ({ model_id: id, response_text: s }), d = clean({ week_start: '2026-12-20', responses: [mk('openai/x', '머스트잇, 트렌비, 젠테, 크림'), mk('google/x', '발란과 머스트잇'), mk('anthropic/x', 'SSG닷컴과 시크')] }, Date.parse('2026-12-24')), n = addWeek(before(t), d, 0);
+  assert.deepEqual(n.weeks, t.weeks); assert.equal(n.auto, undefined); assert.equal(n.seen.balaan.at(-1), '0r0'); assert.equal(n.apps[0].id, 'mustit'); assert.equal(n.seen.balaan[0], t.seen.balaan[0]);
+  const s = countSoon(clean({ week_start: '2026-12-27', responses: [mk('openai/x', '투두이스트'), mk('google/x', 'Microsoft To Do가 좋아요'), mk('anthropic/x', 'MS 투두는 2027년 6월에 종료돼요')] }, Date.parse('2026-12-28'))); assert.deepEqual([s.week, s.ais, s.seen], ['2026-12-27', 'cgo', 'tr0']);
+});
+test('여러 AI를 견줘 얻은 숫자', () => {
+  assert.deepEqual(F.lonely(), { week: '2026-12-20', one: { n: 33, dead: 8 }, more: { n: 39, dead: 1 } }); assert.deepEqual(F.share(F.TOPICS, -1), { n: 36, r: 10 }); assert.deepEqual(F.share(F.TOPICS, -2), { n: 36, r: 8 });
+  const c = F.clash(F.endedOf('audioclip')); assert.deepEqual([c.week, c.told, c.said, c.n], ['2026-12-20', 'o', ['c'], 3]); assert.equal(F.clash(F.endedOf('balaan')), null);
+  assert.deepEqual(F.heardBy('mstodo'), { k: 5, n: 6, slug: 'productivity-todo-best-general', week: '2026-12-20' }); assert.equal(F.heardBy('skype'), null); assert.equal(F.heardBy('audioclip').k, 1);
+});
+test('다시 물어볼 말은 문법이 맞고, 앱마다 공유 그림이 있다', () => {
+  const E = id => KNOWN_DEAD.find(e => e.id === id), say = (...ids) => F.reask(ids.map(E), '2026-12-25').split(' 지금 쓸')[0];
+  assert.equal(say('vibe', 'skype'), '바이브는 2026년 12월 31일에 종료되고, 스카이프는 2025년 5월 5일에 종료됐다고 해.'); assert.equal(say('balaan', 'vibe'), '발란은 2026년 2월 24일에 파산했고, 바이브는 2026년 12월 31일에 종료된다고 해.');
+  for (const id of [...Object.keys(F.APPS), ...F.TOPICS.map(t => t.k), 'home', 'my', 'check', 'about']) assert.ok(existsSync(`public/og/${id}.jpg`), id);
 });
