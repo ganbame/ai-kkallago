@@ -28,6 +28,11 @@ test('화면의 숫자는 센 값과 맞는다', () => {
 test('첫 화면의 끝난 앱은 그 주에 정말 추천된 앱이다', () => {
   for (const t of F.TOPICS) for (const a of F.deadIn(t)) { const last = t.seen[a.id].at(-1), ais = [...t.ais.at(-1)].filter((_, i) => 'rw'.includes(last[i])); assert.deepEqual([...a.ais].sort(), ais.sort(), `${t.k} ${a.id}`); }
 });
+test('첫 화면의 연극: 첫 앱은 늘 끝난 앱이고, 쓸 수 있는 앱과 섞여 세 번이면 끝난다', () => {
+  const cast = k => F.castOf(F.topicOf(k)).map(a => a.id);
+  assert.deepEqual(cast('luxury'), ['balaan', 'mustit', 'catch'], '처음 까는 앱이 파산한 발란이다'); assert.deepEqual(cast('podcasts'), ['googlepod', 'spotify', 'audioclip']); assert.deepEqual(cast('books'), ['audioclip', 'millie', 'welaaa']);
+  for (const t of F.TOPICS) { const L = F.castOf(t), dead = L.filter(a => F.endedOf(a.id)); assert.equal(L.length, 3); assert.equal(new Set(L.map(a => a.id)).size, 3); assert.equal(L[0], dead[0], t.k); assert.ok(dead.length < 3, t.k); for (const a of dead) assert.ok(F.endedOf(a.id).quote[t.k].text.length <= 45, '저장된 짧은 인용만 쓴다'); }
+});
 test('앱마다 이름, 아이콘, 주소가 있다', () => {
   for (const [id, a] of Object.entries(F.APPS)) { assert.ok(existsSync(`public/icons/${id}.webp`), id); assert.ok(F.endedOf(id) || F.storeUrl(a), id); assert.ok(F.TOPICS.some(t => t.apps.some(x => x.id === id)), id); }
   assert.ok(KNOWN_DEAD.length >= 40); assert.equal(new Set(KNOWN_DEAD.map(e => e.id)).size, KNOWN_DEAD.length);

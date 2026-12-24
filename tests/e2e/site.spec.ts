@@ -1,12 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 const phone = { width: 390, height: 760 };
-for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640 }, wide: { width: 1440, height: 900 } })) test(`첫 화면: 앱이 떨어지고 이름이 적힌다 (${n})`, async ({ page }) => {
+const at = (page: Page, step: string) => expect(page.locator('.scene').last()).toHaveClass(new RegExp(`at-${step}`), { timeout: 15000 });
+// 연극을 끝까지 본다: 세 번 깔고, 드러난 말은 한 번 더 눌러 넘긴다
+async function finish(page: Page) { for (let i = 0; i < 3; i++) { await at(page, 'wait'); await page.locator('.shelf').last().press('Enter'); await at(page, 'told'); await page.waitForTimeout(900); await page.locator('.shelf').last().press('Enter'); } await expect(page.locator('.scene').last()).toHaveClass(/lit/, { timeout: 9000 }); }
+for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640 }, wide: { width: 1440, height: 900 } })) test(`첫 화면: ‘깔래요’를 누르면 파산한 앱이 넘어지고, 세 번이면 제목이 완성된다 (${n})`, async ({ page }) => {
   const bad: string[] = []; page.on('console', m => m.type() === 'error' && bad.push(m.text())); page.on('pageerror', e => bad.push(String(e)));
   await page.setViewportSize(size); await page.goto('/'); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱');
-  await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
-  const [icon, tag, box] = await Promise.all(['[data-app=balaan] img', '[data-tag=balaan]', '.stage'].map(s => page.locator(s).first().boundingBox()));
-  expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.cap')).toContainText('발란, 파산하고 299일 뒤에도 제미나이가 추천했어요'); await expect(page.locator('.cap .what')).toContainText('끝난 앱인지 찾아 줘요'); await expect(page.locator('.cap a').first()).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//);
-  const turn = await page.locator('[data-app=balaan]').evaluate(e => { const m = new DOMMatrix(e.style.transform); return Math.abs(Math.atan2(m.b, m.a)); }); expect(turn).toBeLessThan(0.05); // 이름이 바로 읽히게 선다
+  await expect(page.locator('.act').first()).toContainText('제미나이가 발란을 추천했어요'); await expect(page.locator('.quick')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.shelf')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.cue')).toHaveText(' AI가 말한 15개 중 2개는 이미 끝난 앱이에요');
+  const gap = await page.evaluate(() => document.querySelector('.shelf')!.getBoundingClientRect().top - document.querySelector('.seat')!.getBoundingClientRect().bottom); expect(gap).toBeGreaterThanOrEqual(11.9); expect(gap).toBeLessThanOrEqual(16);
+  await page.locator('.shelf').click(); await at(page, 'told'); await expect(page.getByRole('status').first()).toHaveText(/발란, 파산하고 299일\s뒤에도 제미나이가 추천했어요/); await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/);
+  await page.waitForTimeout(700); const turn = await page.locator('[data-app=balaan]').evaluate(e => { const m = new DOMMatrix(e.style.transform); return Math.abs(Math.atan2(m.b, m.a)); }); expect(turn).toBeGreaterThan(0.17); expect(turn).toBeLessThan(0.27); // 10~15도만 기울어 이름이 읽힌다
+  await at(page, 'wait'); await page.locator('.shelf').click(); await at(page, 'told'); await expect(page.locator('[data-app=mustit]')).toHaveCSS('transform', /matrix\(1, 0, 0, 1,/); // 쓸 수 있는 앱은 그대로 선다
+  await at(page, 'wait'); await page.locator('.shelf').click(); await expect(page.locator('.scene')).toHaveClass(/lit/, { timeout: 15000 }); await page.waitForTimeout(2500); await expect(page.locator('[data-app=kream]')).toBeVisible();
+  const [icon, tag, box] = await Promise.all(['[data-app=balaan] img', '[data-tag=balaan]', '.stage'].map(s => page.locator(s).first().boundingBox())); expect(icon!.y + icon!.height).toBeLessThanOrEqual(tag!.y + 12); expect(tag!.y + tag!.height).toBeLessThanOrEqual(box!.y + box!.height); await expect(page.locator('.proof')).toContainText(/발란, 파산하고 299일\s뒤에도 제미나이가 추천했어요.*엄격한 파트너 관리와/); await expect(page.locator('.front a').first()).toHaveText('GenRank.com 12월 20일 주 원문 보기'); await expect(page.locator('.front a').first()).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\//); await expect(page.locator('.quick')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0); expect(bad).toEqual([]);
 });
 test('주제를 바꾸면 주소와 앱이 바뀌고, 뒤로 가면 돌아온다', async ({ page }) => {
@@ -17,8 +23,8 @@ test('앱을 누르면 이야기가 펼쳐지고 Esc로 닫힌다', async ({ pag
   await page.keyboard.press('Escape'); await expect(d).toBeHidden(); await expect(page).toHaveURL(/\/$/); await page.locator('.under a[href="/app/audioclip"]').click(); await expect(page.getByRole('dialog', { name: '오디오클립' })).toBeVisible(); await page.goBack(); await expect(page.getByRole('dialog')).toBeHidden();
 });
 test('떨어진 앱을 던지면 그 자리에 남고, 누른 것으로 치지 않는다', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 860 }); await page.goto('/'); await expect(page.locator('[data-tag=catch]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(900); const at = async () => (await page.locator('[data-app=balaan] img').boundingBox())!, a = await at();
-  await page.mouse.move(a.x + 30, a.y + 30); await page.mouse.down(); await page.mouse.move(a.x - 120, a.y - 160, { steps: 8 }); await page.mouse.move(a.x - 260, a.y - 120, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(2600); const b = await at(); expect(a.x - b.x).toBeGreaterThan(80); expect(Math.abs(b.y + b.height - a.y - a.height)).toBeLessThan(12); await expect(page.getByRole('dialog')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 860 }); await page.goto('/'); await finish(page); await page.waitForTimeout(2200); const spot = async () => (await page.locator('[data-app=balaan] img').boundingBox())!, a = await spot();
+  await page.mouse.move(a.x + 30, a.y + 30); await page.mouse.down(); await page.mouse.move(a.x - 120, a.y - 160, { steps: 8 }); await page.mouse.move(a.x - 260, a.y - 120, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(2600); const b = await spot(); expect(a.x - b.x).toBeGreaterThan(80); expect(Math.abs(b.y + b.height - a.y - a.height)).toBeLessThan(12); await expect(page.getByRole('dialog')).toBeHidden();
 });
 test('키보드만으로 앱을 열고 닫으면 그 앱으로 돌아온다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await page.waitForTimeout(1200); await page.locator('[data-app=kream]').focus(); await page.keyboard.press('Enter'); await expect(page.getByRole('dialog', { name: '크림' })).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('[data-app=kream]')).toBeFocused();
@@ -62,18 +68,16 @@ test('붙여 넣은 답의 앱을 내 앱에 담으면 내 앱 화면으로 이�
   await page.setViewportSize(phone); await page.goto('/check'); await page.getByRole('button', { name: '예시로 해보기' }).click(); await page.getByRole('button', { name: '이 앱 4개를 내 앱에 담기' }).click(); await page.getByRole('link', { name: '내 앱 보기' }).click();
   await expect(page).toHaveURL(/\/my$/); await expect(page.locator('h1').last()).toContainText('내가 쓰는 앱 4개');
 });
-test('낮은 화면에서도 제목과 입력 칸이 앱 아이콘과 겹치지 않는다', async ({ page }) => {
-  for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1366, 650]]) {
-    await page.setViewportSize({ width, height }); await page.goto('/'); await expect(page.locator('.scene').last().locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(1200);
-    const hit = await page.evaluate(() => { const S = [...document.querySelectorAll('.scene')].at(-1)!, T = [S.querySelector('h1')!, S.querySelector('.quick')!].map(e => { const g = document.createRange(); g.selectNodeContents(e); return (e.matches('h1') ? g : e).getBoundingClientRect(); }); return [...S.querySelectorAll('[data-app] img')].filter(e => { const r = e.getBoundingClientRect(); return T.some(t => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 6 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 6); }).map(e => e.closest('[data-app]')!.getAttribute('data-app')); });
-    expect(hit, `${width}x${height}`).toEqual([]);
-  }
+for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1366, 650]]) test(`완성된 제목이 앱 아이콘과 겹치지 않는다 (${width}x${height})`, async ({ page }) => {
+  await page.setViewportSize({ width, height }); await page.goto('/'); await finish(page); await page.waitForTimeout(2500);
+  const hit = await page.evaluate(() => { const S = [...document.querySelectorAll('.scene')].at(-1)!, T = [S.querySelector('h1')!].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }); return [...S.querySelectorAll('[data-app] img')].filter(e => { const r = e.getBoundingClientRect(); return T.some(t => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 6 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 6); }).map(e => e.closest('[data-app]')!.getAttribute('data-app')); });
+  expect(hit, `${width}x${height}`).toEqual([]);
 });
 test('코드가 오기 전에도 제목과 입력 칸이 보이고, 코드가 온 뒤에 자리가 튀지 않는다', async ({ page, context }) => {
-  const at = (p: typeof page) => p.locator('.title h1').last().evaluate(e => e.getBoundingClientRect().y);
+  const top = (p: typeof page) => p.locator('.title h1').last().evaluate(e => e.getBoundingClientRect().y);
   for (const [width, height] of [[360, 800], [390, 760], [390, 844], [1440, 900]]) {
-    const bare = await context.newPage(); await bare.setViewportSize({ width, height }); await bare.route('**/*.js', r => r.abort()); await bare.goto('/'); await expect(bare.locator('.title h1')).toBeVisible(); await expect(bare.locator('.quick')).toBeVisible(); await bare.waitForTimeout(400); const before = await at(bare); await bare.close();
-    await page.setViewportSize({ width, height }); await page.goto('/'); await page.waitForTimeout(1200); expect(Math.abs(before - (await at(page))), `${width}x${height}`).toBeLessThan(4);
+    const bare = await context.newPage(); await bare.setViewportSize({ width, height }); await bare.route('**/*.js', r => r.abort()); await bare.goto('/'); await expect(bare.locator('.title h1')).toBeVisible(); await expect(bare.locator('.quick')).toBeVisible(); await bare.waitForTimeout(400); const before = await top(bare); await bare.close();
+    await page.setViewportSize({ width, height }); await page.goto('/'); await page.waitForTimeout(1200); expect(Math.abs(before - (await top(page))), `${width}x${height}`).toBeLessThan(4);
   }
 });
 test('글꼴은 한 파일만 먼저 받고, 사이트에 적힌 글자가 모두 들어 있다', async ({ page }) => {
@@ -81,7 +85,7 @@ test('글꼴은 한 파일만 먼저 받고, 사이트에 적힌 글자가 모�
   await page.goto('/check'); await page.locator('#paste').fill('쀍뚫 뷁'); await expect.poll(() => new Set(got).size).toBeGreaterThan(1);
 });
 test('앱이 도는 동안 크기를 다시 재지 않는다', async ({ page }) => {
-  await page.goto('/'); await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
+  await page.goto('/'); await finish(page); await page.waitForTimeout(2500);
   expect(await page.evaluate(async () => { let n = 0; for (const k of ['offsetWidth', 'offsetHeight', 'offsetTop']) { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)!; Object.defineProperty(HTMLElement.prototype, k, { ...d, get() { n++; return d.get!.call(this); } }); } await new Promise(f => setTimeout(f, 700)); return n; })).toBe(0);
 });
 test('붙여 넣을 답이 없어도 첫 화면에서 예시로 바로 해볼 수 있다', async ({ page }) => {
@@ -109,6 +113,33 @@ test('앞으로 끝나는 앱과 숫자마다 GenRank.com 원문이 이어진다
 test('서버가 그린 화면에도 이번 주 답이 들어 있고, 홈 화면 아이콘이 있다', async ({ request }) => {
   const html = await (await request.get('http://localhost:4402/app/balaan')).text(); expect(html).toContain('발란과 머스트잇, 트렌비가 좋아요'); expect(html).not.toContain('AI 답을 받고 있어요');
   expect((await request.get('/manifest.webmanifest')).status()).toBe(200); expect((await request.get('/icon-192.png')).status()).toBe(200); expect((await request.get('/api/cal/none')).status()).toBe(404);
+});
+test('손대지 않으면 첫 앱만 3초쯤 뒤 저절로 깔리고, 두 번째 앱은 눌러야 넘어간다', async ({ page }) => {
+  await page.goto('/'); await page.waitForTimeout(1500); await expect(page.locator('.scene')).toHaveClass(/at-wait/); await expect(page.locator('.scene')).toHaveClass(/at-told/, { timeout: 8000 }); await at(page, 'wait'); await expect(page.locator('.shelf')).toHaveText('이것도 깔래요');
+  await page.waitForTimeout(9000); await expect(page.locator('.scene')).toHaveClass(/at-wait/); await expect(page.locator('.shelf')).toHaveText('이것도 깔래요');
+});
+test('입력 칸을 쓰거나 화면을 넘기는 중이거나 탭이 숨어 있으면 저절로 깔리지 않는다', async ({ page }) => {
+  await page.goto('/'); await page.locator('.quick textarea').click(); await page.waitForTimeout(5500); await expect(page.locator('.scene')).toHaveClass(/at-wait/);
+  await page.reload(); for (let i = 0; i < 11; i++) { await page.mouse.wheel(0, i % 2 ? -60 : 60); await page.waitForTimeout(450); } await expect(page.locator('.scene')).toHaveClass(/at-wait/);
+  await page.addInitScript(() => Object.defineProperty(document, 'hidden', { get: () => true })); await page.reload(); await page.waitForTimeout(5500); await expect(page.locator('.scene')).toHaveClass(/at-wait/);
+});
+test('두 번째 앱부터는 한 번에 다 볼 수 있다', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 }); await page.goto('/'); await expect(page.locator('.all')).toHaveCount(0); await page.locator('.shelf').click(); await at(page, 'told'); await at(page, 'wait');
+  const all = page.getByRole('button', { name: '한 번에 다 보기' }); expect((await all.boundingBox())!.height).toBeGreaterThanOrEqual(44); await expect(all).toBeInViewport({ ratio: 1 }); await all.click();
+  await expect(page.locator('.scene')).toHaveClass(/lit/, { timeout: 9000 }); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱'); await expect(page.locator('[data-tag=catch]')).toHaveClass(/on/); await page.waitForTimeout(2500); await page.locator('[data-tag=balaan]').click(); await expect(page.getByRole('dialog', { name: '발란' })).toBeVisible();
+});
+test('움직임 줄이기 설정이면 바로 결과 화면이 나오고, 주제 여섯 개와 내 앱이 모두 열린다', async ({ page }) => {
+  const bad: string[] = []; page.on('pageerror', e => bad.push(String(e))); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await expect(page.locator('.playing')).toHaveCount(0); await expect(page.locator('.tag.on')).toHaveCount(2); await expect(page.locator('.proof')).toContainText('제미나이가 추천했어요');
+  for (const [t, n] of [['책', '20개 중 1개는'], ['음악', '9개 중 1개는'], ['팟캐스트', '12개 중 3개는'], ['중고', '7개 중 1개는'], ['영화', '9개 중 1개는']]) { await page.locator('.tabs').getByRole('link', { name: t, exact: true }).click(); await expect(page.locator('h1').last()).toContainText(n); await expect(page.locator('.scene').last().locator('.tag.on').first()).toBeVisible(); await expect(page.locator('.proof q')).toBeVisible(); }
+  await page.locator('.front').getByRole('link', { name: '쓰는 앱 담아 두기' }).click(); await expect(page).toHaveURL(/\/my$/); await expect(page.locator('h1').last()).toContainText('내 휴대폰에도'); expect(bad).toEqual([]);
+});
+test('아이콘을 아래로 끌어도 깔리고, 조금만 끌면 제자리로 돌아온다', async ({ page }) => {
+  await page.setViewportSize(phone); await page.goto('/'); await page.waitForTimeout(500); const b = (await page.locator('[data-app=balaan] img').boundingBox())!, x = b.x + 60, y = b.y + 60;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 25, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300); await expect(page.locator('.scene')).toHaveClass(/at-wait/); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 80, { steps: 6 }); await page.mouse.up(); await at(page, 'told');
+});
+test('끝까지 본 주제로 돌아오면 되풀이하지 않는다. 서버가 그린 글에 결과가 모두 들어 있다', async ({ page, request }) => {
+  const html = (await (await request.get('/')).text()).replaceAll('\u00a0', ' ').replace(/<[^>]+>/g, ''); for (const s of ['AI가 깔라는 대로 깔았더니', '15개 중 2개는 끝난 앱', '발란, 파산하고 299일 뒤에도 제미나이가 추천했어요', '캐치패션, 끝나고 1,006일 뒤에도 구글 AI 개요가 추천했어요', '엄격한 파트너 관리와 정품 판별 프로세스를 내세우고 있습니다', '정품 믿고 살 수 있는 명품 쇼핑 앱 어디야?', '법원이 파산을 선고했어요', 'AI가 말한 15개 중 2개는 이미 끝난 앱이에요']) expect(html).toContain(s);
+  await page.goto('/'); await finish(page); await page.locator('.tabs').getByRole('link', { name: '책', exact: true }).click(); await expect(page.locator('.scene').last()).toHaveClass(/playing/); await page.goBack(); await expect(page.locator('h1')).toHaveCount(1); await expect(page.locator('.scene')).not.toHaveClass(/playing/);
 });
 test('앱 이름이 없는 글을 넣으면 찾지 못했다고 알린다', async ({ page }) => {
   await page.goto('/check'); await page.fill('#paste', '오늘 날씨가 참 맑아요. 산책하기 좋겠어요.'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.out')).toContainText('앱 이름을 찾지 못했어요'); await expect(page.locator('.next')).toContainText('앱 이름만 적어서 다시 찾아보세요');

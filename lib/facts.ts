@@ -73,6 +73,12 @@ export const totals = (T: Topic[] = TOPICS) => ({ answers: T.reduce((n, t) => n 
 export const naverOwn = (T: Topic[] = TOPICS) => { const L = ENDED.filter(e => ['audioclip', 'serieson', 'vibe'].includes(e.id)).flatMap(e => cells(e, T)).filter(x => x.ai === 'n' || x.ai === 'b'); return { r: L.filter(x => x.m === 'r').length, t: L.filter(x => x.m === 't').length }; };
 // 같은 주제에서 AI가 많이 말한, 지금 쓸 수 있는 앱
 export const aliveIn = (t: Topic) => t.apps.filter(a => !endedOf(a.id)).sort((a, b) => b.ais.length - a.ais.length);
+// 첫 화면의 연극에 나올 앱 셋. 저절로 깔리는 첫 앱은 늘 끝난 앱이라, 누르지 않아도 반전을 본다
+export function castOf(t: Topic) {
+  const dead = deadIn(t).filter(a => endedOf(a.id)!.quote[t.k]), live = aliveIn(t);
+  const L = [dead[0], live[0], dead[1] ?? live[1], live[2]];
+  return L.filter(a => a !== undefined).slice(0, 3);
+}
 export const storeUrl = (a: App) => (a.p ? `https://play.google.com/store/apps/details?hl=ko&gl=KR&id=${a.p}` : a.i ? `https://apps.apple.com/kr/app/id${a.i}` : '');
 export const icon = (id: string) => ICONS[id] ?? `/icons/${id}.webp`;
 export const ICONS: Record<string, string> = {}; // 한 파일로 묶은 미리 보기에서만 채운다
