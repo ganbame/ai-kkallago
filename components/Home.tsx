@@ -22,6 +22,7 @@ export function Home({ topics: given, first, today, checkedAt }: { topics: Topic
   // 담아 둔 앱이 있으면 첫 화면을 내 앱으로 연다. 지난번에는 살아 있었는데 그사이 끝난 앱이 몇 개인지도 센다
   useEffect(() => { const m = load(); if (!m.ids.length) return; const over = overNow(m.ids, today); setMy({ ids: m.ids, news: over.filter(id => !m.seen.includes(id)).length, rev: 1 }); save({ ids: m.ids, seen: over }); if (read().home) { start.current = 'my'; setK('my'); } }, [today]);
   const keep = useCallback((ids: string[]) => { save({ ids, seen: overNow(ids, today) }); setMy(o => ({ ids, news: 0, rev: o.rev + 1 })); }, [today]);
+  const add = useCallback((ids: string[]) => setMy(o => { const all = [...new Set([...o.ids, ...ids])]; save({ ids: all, seen: overNow(all, today) }); return { ids: all, news: 0, rev: o.rev + 1 }; }), [today]);
   const run = useCallback((v: string, html?: string) => setAsk(o => ({ v, html, id: (o?.id ?? 0) + 1 })), []);
   const open = useCallback((id: string, el: HTMLElement) => { if (!(id in APPS)) { const a = appOf(id); if (a) window.open(a.href, '_blank', 'noreferrer'); return; } from.current = el.matches('img') ? el : el.querySelector('img') ?? el; own.current = true; setKept(id as AppId); setApp(id as AppId); go(`/app/${id}`); }, []);
   const close = useCallback(() => { if (own.current) history.back(); else { setApp(null); go(`/${k}`); } }, [k]);
@@ -45,7 +46,7 @@ export function Home({ topics: given, first, today, checkedAt }: { topics: Topic
     }
   }, [app]);
   return <div className="site" style={{ '--c': c } as CSSProperties}>
-    <main><Stage topics={topics} k={k} pick={pick} today={today} open={open} still={!!app} my={my} run={run} />{k === 'my' ? <Pick ids={my.ids} today={today} onSave={ids => { keep(ids); scrollTo({ top: 0, behavior: calmNow() ? 'auto' : 'smooth' }); }} /> : <><Buried topics={topics} today={today} open={open} onNew={setTopics} /><Piles topics={topics} today={today} /></>}<Check today={today} open={open} still={!!app} given={ask} onKeep={ids => keep([...new Set([...my.ids, ...ids])])} /></main>
+    <main><Stage topics={topics} k={k} pick={pick} today={today} open={open} still={!!app} my={my} run={run} />{k === 'my' ? <Pick ids={my.ids} today={today} onSave={ids => { keep(ids); scrollTo({ top: 0, behavior: calmNow() ? 'auto' : 'smooth' }); }} /> : <><Buried topics={topics} today={today} open={open} onNew={setTopics} /><Piles topics={topics} today={today} /></>}<Check today={today} open={open} still={!!app} given={ask} onKeep={add} /></main>
     <Foot week={t.weeks.at(-1)!} slug={t.slug} checkedAt={checkedAt} />
     <dialog ref={dlg} className="sheet" aria-label={show ? fullName(show) : undefined} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { const el = (e.target as HTMLElement).closest('a[href^="/app/"]'); if (el && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const id = el.getAttribute('href')!.slice(5) as AppId; setKept(id); setApp(id); history.replaceState(null, '', HASH.on ? `#/app/${id}` : `/app/${id}`); } }}>
       <button className="x" onClick={close}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><span>닫기</span></button>

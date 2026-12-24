@@ -36,6 +36,7 @@ AI에게 앱을 추천받고, 스토어를 열어 깔기 바로 전에 써요.
 | 끝난 날부터 마지막으로 추천된 주까지 며칠인지 세기 | `lib/facts.ts`의 `late` |
 | 받은 답에서 목록에 없는 앱 이름 고르기 | `lib/names.ts` |
 | 받아 둔 답에서 횟수만 뽑아 저장하기 | `scripts/build-data.mjs` → `data/answers.json` |
+| 사이트에 적힌 글자만 남긴 글꼴 만들기 (333KB → 87KB) | `scripts/font.py` → `app/fonts/site.woff2` |
 | 끝난 날짜와 근거 주소 | `data/ended.json`, `data/more-ended.json` |
 | 앱 이름, 스토어 주소, 마지막 업데이트 날짜 | `data/apps.json` |
 

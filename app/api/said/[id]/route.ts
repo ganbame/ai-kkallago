@@ -4,5 +4,5 @@ import { saidNow } from '../../../../lib/genrank.ts';
 export const dynamic = 'force-dynamic';
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; if (!(id in APPS)) return Response.json({ ok: false }, { status: 404 });
-  const said = await saidNow(id as AppId); return said ? Response.json({ ok: true, said }) : Response.json({ ok: false });
+  const said = await saidNow(id as AppId); return said ? Response.json({ ok: true, said }, { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400' } }) : Response.json({ ok: false }, { headers: { 'Cache-Control': 'no-store' } });
 }

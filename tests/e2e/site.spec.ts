@@ -69,3 +69,18 @@ test('낮은 화면에서도 제목과 입력 칸이 앱 아이콘과 겹치지 
     expect(hit, `${width}x${height}`).toEqual([]);
   }
 });
+test('코드가 오기 전에도 제목과 입력 칸이 보이고, 코드가 온 뒤에 자리가 튀지 않는다', async ({ page, context }) => {
+  const at = (p: typeof page) => p.locator('.title h1').last().evaluate(e => e.getBoundingClientRect().y);
+  for (const [width, height] of [[360, 800], [390, 760], [390, 844], [1440, 900]]) {
+    const bare = await context.newPage(); await bare.setViewportSize({ width, height }); await bare.route('**/*.js', r => r.abort()); await bare.goto('/'); await expect(bare.locator('.title h1')).toBeVisible(); await expect(bare.locator('.quick')).toBeVisible(); await bare.waitForTimeout(400); const before = await at(bare); await bare.close();
+    await page.setViewportSize({ width, height }); await page.goto('/'); await page.waitForTimeout(1200); expect(Math.abs(before - (await at(page))), `${width}x${height}`).toBeLessThan(4);
+  }
+});
+test('글꼴은 한 파일만 먼저 받고, 사이트에 적힌 글자가 모두 들어 있다', async ({ page }) => {
+  const got: string[] = []; page.on('request', r => { if (r.url().endsWith('.woff2')) got.push(r.url()); }); await page.goto('/'); await page.waitForTimeout(2500); expect(got.length).toBe(1); await page.goto('/about'); await page.waitForTimeout(7500); expect(new Set(got).size).toBe(1);
+  await page.goto('/check'); await page.locator('#paste').fill('쀍뚫 뷁'); await expect.poll(() => new Set(got).size).toBeGreaterThan(1);
+});
+test('앱이 도는 동안 크기를 다시 재지 않는다', async ({ page }) => {
+  await page.goto('/'); await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
+  expect(await page.evaluate(async () => { let n = 0; for (const k of ['offsetWidth', 'offsetHeight', 'offsetTop']) { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)!; Object.defineProperty(HTMLElement.prototype, k, { ...d, get() { n++; return d.get!.call(this); } }); } await new Promise(f => setTimeout(f, 700)); return n; })).toBe(0);
+});

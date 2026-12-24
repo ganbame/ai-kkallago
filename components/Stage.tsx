@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AIS, APPS, asked, day, dayOf, deadIn, endedOf, eun, genrank, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
 import { MY, appOf, type MyApp } from '../lib/my.ts';
 import { runStage } from '../lib/stage.ts';
@@ -20,23 +20,22 @@ export function Props({ items }: { items: Item[] }) {
 }
 type View = { c: string; ask: ReactNode; head: Line; end: Line; items: Item[]; action: ReactNode };
 function Scene({ v, first, old, still, lit, open, onLand, onTouch }: { v: View; first: boolean; old: boolean; still: boolean; lit?: string; open: Open; onLand: () => void; onTouch: (id: string) => void }) {
-  const el = useRef<HTMLDivElement>(null), ctl = useRef<ReturnType<typeof runStage>>(null), [on, setOn] = useState(false), [hit, setHit] = useState(false), [dark, setDark] = useState(false);
+  const el = useRef<HTMLDivElement>(null), ctl = useRef<ReturnType<typeof runStage>>(null), [on, setOn] = useState(first), [hit, setHit] = useState(false), [dark, setDark] = useState(false); // 처음 여는 화면의 제목은 코드를 기다리지 않고 바로 보인다
   const fn = useRef({ open, onLand, onTouch }); fn.current = { open, onLand, onTouch };
   useEffect(() => {
     const calm = calmNow(), none = !el.current!.querySelector('[data-dead]'), land = () => { setHit(true); fn.current.onLand(); };
     const words = window.setTimeout(() => { setOn(true); if (calm || none) land(); }, first ? 60 : 460);
-    el.current!.setAttribute('data-ready', '');
     ctl.current = runStage(el.current!, { calm, wait: first ? 200 : 620, delay: first ? 1650 : 1900, onOpen: (id, e) => fn.current.open(id, e), onDark: setDark, onHit: land, onTouch: id => fn.current.onTouch(id) });
     return () => { clearTimeout(words); ctl.current?.end(); };
   }, [first]);
   useEffect(() => { ctl.current?.pause(still); }, [still]);
   useEffect(() => { if (lit) ctl.current?.light(lit); }, [lit]);
-  return <div ref={el} className={`scene${first ? '' : ' roll'}${dark ? ' dark' : ''}${hit ? ' lit' : ''}`} style={{ '--c': v.c } as CSSProperties} aria-hidden={old || undefined} inert={old || undefined}>
+  return <div className={first ? 'sheet-in' : 'sheet-in roll'}><div ref={el} className={`scene${dark ? ' dark' : ''}${hit ? ' lit' : ''}`} style={{ '--c': v.c } as CSSProperties} aria-hidden={old || undefined} inert={old || undefined}>
     <div className="paper" /><div className="pool" /><div className="dim" />
     <p className="ask">{v.ask}</p>
     <div className="title"><h1><Say line={v.head} on={on} gap={60} />{' '}<br /><Say line={v.end} on={hit} gap={40} /></h1>{v.action}</div>
     <Props items={v.items} />
-  </div>;
+  </div></div>;
 }
 function lines(t: Topic, today: string): Line {
   const n = t.apps.length, dead = deadIn(t); if (!dead.length) return [`${n}개 모두`, '쓸 수 있는 앱'];
@@ -79,7 +78,7 @@ function MyCaption({ ids, today }: { ids: string[]; today: string }) {
 }
 export type My = { ids: string[]; news: number; rev: number };
 type Entry = { k: string; id: number; rev: number; first: boolean };
-export function Stage({ topics, k, pick, today, open, still, my, run }: { topics: Topic[]; k: string; pick: (k: string) => void; today: string; open: Open; still: boolean; my: My; run: Run }) {
+export const Stage = memo(function Stage({ topics, k, pick, today, open, still, my, run }: { topics: Topic[]; k: string; pick: (k: string) => void; today: string; open: Open; still: boolean; my: My; run: Run }) {
   const [list, setList] = useState<Entry[]>([{ k, id: 0, rev: 0, first: true }]), [box, away] = useAway<HTMLElement>(), now = topics.find(t => t.k === k), talk = now ? deadIn(now).filter(a => endedOf(a.id)!.quote[now.k]).map(a => a.id as string) : [];
   const [cap, setCap] = useState<{ k: string; i: number; on: boolean; hands?: boolean }>({ k, i: 0, on: false }), at = cap.k === k ? cap : { k, i: 0, on: false, hands: false }, lit = talk[at.i % Math.max(1, talk.length)], rev = k === 'my' ? my.rev : 0, born = useRef(0);
   useEffect(() => { born.current ||= Date.now(); }, []);
@@ -91,7 +90,7 @@ export function Stage({ topics, k, pick, today, open, still, my, run }: { topics
   const land = useRef(0); useEffect(() => () => clearTimeout(land.current), [k]);
   return <section ref={box} className="top-screen"><div className="stage">
     <nav className="tabs" aria-label="주제">{[...topics.map(t => [t.k, t.t]), ['my', '내 앱']].map(([key, t]) => <a key={key} href={`/${key}`} aria-current={key === k ? 'page' : undefined} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(key); }}>{t}</a>)}</nav>
-    {list.map(({ k: key, id, first }, i) => { const t = topics.find(t => t.k === key), live = i === list.length - 1, v = t ? topicView(t, today, run) : myView(my.ids, my.news, today); return <Fragment key={id}>{!first && live && <i className="edge" style={{ '--c': v.c } as CSSProperties} />}<Scene v={v} first={first} old={!live} open={open} still={still || away} lit={live && at.on ? lit : undefined}
+    {list.map(({ k: key, id, first }, i) => { const t = topics.find(t => t.k === key), live = i === list.length - 1, v = t ? topicView(t, today, run) : myView(my.ids, my.news, today); return <Fragment key={id}>{!first && live && <i className="edge" style={{ '--c': v.c } as CSSProperties} />}<Scene v={v} first={first} old={!live} open={open} still={still || away || !live} lit={live && at.on ? lit : undefined}
       onLand={() => { if (!live) return; clearTimeout(land.current); land.current = window.setTimeout(() => setCap(c => (c.k === key && c.on ? c : { k: key, i: 0, on: true })), 420); }} onTouch={x => { const n = talk.indexOf(x); if (live && n >= 0) setCap({ k: key, i: n, on: true, hands: true }); }} /></Fragment>; })}
   </div>{now ? <Caption t={now} id={lit} on={at.on} /> : <MyCaption ids={my.ids} today={today} />}</section>;
-}
+});

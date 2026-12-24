@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AIS, byAi, deadWords, i_, icon, naverOwn, type Topic } from '../lib/facts.ts';
 import { calmNow } from './Stage.tsx';
 
@@ -11,7 +11,7 @@ function Pile({ x, j, go }: { x: Row; j: number; go: 0 | 1 | 2 }) { // go 0 기�
   return <li><span className="heap">{x.r.map((id, i) => <img key={i} src={icon(id)} alt="" width={44} height={44} style={{ '--i': i, '--j': j, '--r': `${((i * 37 + j * 53) % 17) - 8}deg` } as CSSProperties} />)}</span><b aria-label={`${x.r.length}번`}>{n}번</b><span className="ai">{AIS[x.ai]}</span><span className="of">답 {x.n}편 중</span></li>;
 }
 // 어느 AI가 끝난 앱을 많이 추천했나. 추천 한 번에 아이콘 하나씩 쌓인다. 짧게 잰 AI는 따로 놓는다
-export function Piles({ topics, today }: { topics: Topic[]; today: string }) {
+export const Piles = memo(function Piles({ topics, today }: { topics: Topic[]; today: string }) {
   const L = byAi(topics), most = Math.max(...L.map(x => x.n)), full = L.filter(x => x.n > most * 0.7), few = L.filter(x => x.n <= most * 0.7), top = full[0], none = full.filter(x => !x.r.length), told = L.filter(x => x.t).sort((a, b) => b.t - a.t), own = naverOwn(topics);
   const box = useRef<HTMLDivElement>(null), [go, setGo] = useState<0 | 1 | 2>(2);
   useEffect(() => { if (calmNow()) return; setGo(0); const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(1); o.disconnect(); } }, { threshold: 0.3 }); o.observe(box.current!); return () => o.disconnect(); }, []);
@@ -21,4 +21,4 @@ export function Piles({ topics, today }: { topics: Topic[]; today: string }) {
       {few.length > 0 && <div className="few"><p>처음 4주만 잰 AI</p><ol style={{ '--cols': few.length } as CSSProperties}>{few.map((x, j) => <Pile key={x.ai} x={x} j={j + full.length} go={go} />)}</ol></div>}</div>
     <div className="own"><div className="trio">{(['audioclip', 'vibe', 'serieson'] as const).map(id => <img key={id} src={icon(id)} alt="" width={96} height={96} loading="lazy" />)}</div><h3>네이버 AI는 네이버가 끝내기로 한 서비스를 {own.r}번 추천했어요</h3><p>끝난다고 알려 준 적은 {own.t ? `${own.t}번이에요` : '없어요'}. 오디오클립, 바이브, 시리즈온이에요.</p></div>
   </section>;
-}
+});

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Mine } from './Mine.tsx';
 import { Cal } from './My.tsx';
 import { calmNow, useAway, type Open } from './Stage.tsx';
@@ -20,7 +20,7 @@ function Rest({ L, only }: { L: string[]; only: boolean }) {
 }
 type Got = Found & { text: string; id: number };
 export type Given = { v: string; html?: string; id: number };
-export function Check({ today, open, still = false, h: H = 'h2', given, onKeep }: { today: string; open?: Open; still?: boolean; h?: 'h1' | 'h2'; given?: Given; onKeep?: (ids: string[]) => void }) {
+export const Check = memo(function Check({ today, open, still = false, h: H = 'h2', given, onKeep }: { today: string; open?: Open; still?: boolean; h?: 'h1' | 'h2'; given?: Given; onKeep?: (ids: string[]) => void }) {
   const [text, setText] = useState(''), [r, setR] = useState<Got | null>(null), out = useRef<HTMLDivElement>(null), [box, away] = useAway<HTMLElement>();
   const [kept, setKept] = useState(0), hold = onKeep ?? ((L: string[]) => { const ids = [...new Set([...load().ids, ...L])]; save({ ids, seen: overNow(ids, today) }); });
   const take = (v: string, h = '') => { const md = h ? fromHtml(h) : ''; run(v, /\*\*|\n#|\n\|/.test(v) || !md ? v : md); };
@@ -45,4 +45,4 @@ export function Check({ today, open, still = false, h: H = 'h2', given, onKeep }
       {r.dead.length + r.rest.length > 0 ? <CopyAsk names={r.dead} rest={r.rest} today={today} /> : <p className="next">{n ? '끝났는데 스토어에 남아 있는 앱도 있어요. 깔기 전에 마지막 업데이트 날짜를 한 번 더 보세요.' : '앱 이름만 적어서 다시 찾아보세요.'}</p>}
     </div>}</div>
   </section>;
-}
+});
