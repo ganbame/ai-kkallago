@@ -84,3 +84,20 @@ test('앱이 도는 동안 크기를 다시 재지 않는다', async ({ page }) 
   await page.goto('/'); await expect(page.locator('[data-tag=balaan]')).toHaveClass(/on/, { timeout: 9000 }); await page.waitForTimeout(2500);
   expect(await page.evaluate(async () => { let n = 0; for (const k of ['offsetWidth', 'offsetHeight', 'offsetTop']) { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)!; Object.defineProperty(HTMLElement.prototype, k, { ...d, get() { n++; return d.get!.call(this); } }); } await new Promise(f => setTimeout(f, 700)); return n; })).toBe(0);
 });
+test('붙여 넣을 답이 없어도 첫 화면에서 예시로 바로 해볼 수 있다', async ({ page }) => {
+  await page.setViewportSize(phone); await page.goto('/'); await expect(page.locator('.hint')).toBeInViewport(); await expect(page.locator('.hint')).toContainText('AI가 추천한 앱'); await page.locator('.quick button').click();
+  await expect(page.locator('.mine h3')).toContainText('앱 4개 중 2개는 끝난 앱'); await expect(page.locator('.demo')).toBeInViewport(); await page.getByRole('button', { name: '내 답 넣기' }).click(); await expect(page.locator('#paste')).toBeFocused(); await expect(page.locator('#paste')).toHaveValue(''); await expect(page.locator('.mine')).toHaveCount(0);
+  await page.locator('#paste').fill('윌라와 오디오클립'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.mine h3')).toBeVisible(); await expect(page.locator('.demo')).toHaveCount(0);
+});
+test('안내 글은 입력 칸을 넘지 않고, 글을 적으면 사라진다', async ({ page }) => {
+  for (const width of [320, 360, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); await page.goto('/'); const h = (await page.locator('.hint').last().boundingBox())!, b = (await page.locator('.quick button').last().boundingBox())!; expect(h.x + h.width, String(width)).toBeLessThanOrEqual(b.x); }
+  await page.locator('.quick textarea').fill('멜론'); await expect(page.locator('.hint')).toBeHidden();
+});
+test('내 앱을 몇 개만 담으면 한 줄로 모이고, 끝난 앱은 그대로 떨어진다', async ({ page }) => {
+  await page.setViewportSize(phone);
+  for (const ids of [['melon'], ['millie', 'welaaa', 'audioclip', 'pocket'], ['youtube', 'melon', 'vibe', 'karrot', 'netflix', 'audioclip', 'pocket']]) {
+    await page.goto('/about'); await page.evaluate(v => localStorage.setItem('kkallago.my', v), JSON.stringify({ ids, seen: [] })); await page.goto('/my'); await page.waitForTimeout(7000);
+    const box = await page.evaluate(() => { const S = [...document.querySelectorAll('.scene')].at(-1)!, t = S.querySelector('h1')!.getBoundingClientRect(); return { top: t.top, live: [...S.querySelectorAll('.app:not(.fell) img')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, y: r.top + r.height / 2 }; }).sort((a, b) => a.l - b.l), fell: S.querySelectorAll('.tag.on').length }; });
+    expect(box.fell).toBe(ids.filter(x => ['audioclip', 'pocket', 'vibe'].includes(x)).length); expect(box.live[0].l).toBeGreaterThanOrEqual(0); expect(box.live.at(-1)!.r).toBeLessThanOrEqual(390); for (const [i, a] of box.live.entries()) { expect(a.b).toBeLessThan(box.top); if (i) expect(a.l).toBeGreaterThan(box.live[i - 1].r); expect(Math.abs(a.y - box.live[0].y)).toBeLessThan(12); }
+  }
+});

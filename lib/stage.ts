@@ -7,7 +7,7 @@ type Body = {
   on: boolean; hit: boolean; held: boolean; still: number; goal: number; tw: number; // tw: 바닥에 적는 말의 폭
   x: number; y: number; a: number; vx: number; vy: number; w: number; s: number; // 자리, 기울기, 속도, 회전 속도, 크기
 };
-type Mover = { el: HTMLElement; id: string; dead: boolean; i: number; u: number; to: number; ox: number; oy: number; ovx: number; ovy: number; nm: HTMLElement | null; nw: number; nu: number; named: boolean };
+type Mover = { el: HTMLElement; id: string; dead: boolean; i: number; u: number; to: number; ox: number; oy: number; ovx: number; ovy: number; nm: HTMLElement | null; nw: number; nu: number; q: number; to2: number; named: boolean }; // q: 적게 담았을 때 한 줄에서의 자리
 export type StageOptions = { calm: boolean; wait: number; delay: number; onDark: (dark: boolean) => void; onHit: () => void; onOpen: (id: string, el: HTMLElement) => void; onTouch?: (id: string) => void };
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -16,7 +16,7 @@ const SHAKE = 260, GAP = 460; // 떨어지기 전에 버티며 떠는 시간, �
 
 export function runStage(root: HTMLElement, o: StageOptions) {
   const all = <T extends HTMLElement>(q: string) => [...root.querySelectorAll<T>(q)], one = <T extends HTMLElement>(q: string) => root.querySelector<T>(q);
-  const ring: Mover[] = all('[data-app]').map((el, i, L) => ({ el, id: el.dataset.app!, dead: 'dead' in el.dataset, i, u: i / L.length, to: 0, ox: 0, oy: 0, ovx: 0, ovy: 0, nm: el.querySelector<HTMLElement>('.nm'), nw: 0, nu: 0, named: false }));
+  const ring: Mover[] = all('[data-app]').map((el, i, L) => ({ el, id: el.dataset.app!, dead: 'dead' in el.dataset, i, u: i / L.length, to: 0, ox: 0, oy: 0, ovx: 0, ovy: 0, nm: el.querySelector<HTMLElement>('.nm'), nw: 0, nu: 0, q: 0, to2: 0, named: false }));
   const bodies: Body[] = ring.filter(r => r.dead).map(r => ({ id: r.id, el: r.el, tag: one(`[data-tag="${r.id}"]`)!, shadow: one(`[data-shadow="${r.id}"]`)!, u: r.u, on: false, hit: false, held: false, still: 0, goal: 0, tw: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, s: 1 }));
   const bodyOf = new Map(bodies.map(b => [b.id, b])), slots = new Map(bodies.map(b => [b.id, one(`[data-slot="${b.id}"]`)])), text = [...slots.values()].some(Boolean);
   const title = one('.title'), ask = one('.ask'), pool = one('.pool'), dim = one('.dim'), N = ring.length;
@@ -26,8 +26,11 @@ export function runStage(root: HTMLElement, o: StageOptions) {
   // 끝난 앱이 빠지고 나면 남은 앱들이 고르게 다시 선다
   const left = ring.filter(r => !r.dead), shift = left.length ? left.reduce((n, r, j) => n + r.u - j / left.length, 0) / left.length : 0; left.forEach((r, j) => { r.to = j / left.length + shift; });
 
+  // 앱을 몇 개만 담으면 고리가 휑하다. 그때는 질문 아래에 한 줄로 모아 크게 보여 준다. 처음에 여섯 개가 넘으면 고리로 시작해서, 끝난 앱이 떨어진 뒤에 모인다
+  const few = !text && left.length > 0 && left.length <= 4, line = few && N <= 5, mover = new Map(ring.map(r => [r.id, r])); let rowS = 0, rowY = 0, mix = line ? 1 : 0;
+
   // ── 자리 잡기 ──
-  let W = 0, H = 0, phone = false, bare = false, s = 0, big = 0, cx = 0, cy = 0, rx = 0, ry = 0, floor = 0, length = 1, shown = -1, table: number[] = [];
+  let W = 0, H = 0, phone = false, bare = false, s = 0, big = 0, cx = 0, cy = 0, rx = 0, ry = 0, floor = 0, length = 1, shown = -1, gathered = false, table: number[] = [];
   const bend = 2 / 3.3, pow = (v: number) => Math.sign(v) * Math.abs(v) ** bend; // 타원보다 조금 네모난 고리
   const point = (t: number) => ({ x: pow(Math.cos(t)) * rx, y: pow(Math.sin(t)) * ry });
   const along = (u: number) => { const L = (((u % 1) + 1) % 1) * length; let a = 0, b = table.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (table[c] <= L) a = c; else b = c; } return ((a + (L - table[a]) / (table[b] - table[a] || 1)) / (table.length - 1)) * 2 * Math.PI; };
@@ -38,7 +41,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
     if (text) s = [...slots.values()].find(Boolean)!.offsetWidth;
     else {
       const top = ask!.offsetTop + ask!.offsetHeight + (phone ? 10 : 18), bottom = floor - big * (phone ? 1.08 : 1);
-      bare = phone ? N > 16 || H < 540 : H < 560; const label = phone ? 12.5 : clamp(W / 108, 14, 17), name = bare ? 0 : label * 1.2 + 7; root.toggleAttribute('data-bare', bare);
+      bare = !few && (phone ? N > 16 || H < 540 : H < 560); const label = phone ? 12.5 : clamp(W / 108, 14, 17), name = bare ? 0 : label * 1.2 + 7; root.toggleAttribute('data-bare', bare);
       s = phone ? (bare ? 58 : 64) : bare ? 62 : clamp(H * 0.114, 60, 124);
       for (let k = 0; k < 6; k++) { // 고리 둘레에 앱이 모두 들어갈 때까지 크기를 맞춘다. 세로로 늘어선 자리는 이름 한 줄만큼 더 벌린다
         const tall = s / (s + (name && name + 4)); ry = Math.max(60, (bottom - top - s - name) / 2); rx = phone ? W / 2 - s / 2 - 8 : Math.min(W / 2 - s * 0.72, H * 0.9);
@@ -47,9 +50,13 @@ export function runStage(root: HTMLElement, o: StageOptions) {
       }
       cy = top + s / 2 + ry; root.style.setProperty('--name', `${label}px`); for (const r of ring) { r.nw = bare ? r.nm?.offsetWidth ?? 0 : 0; r.named = false; r.nm?.classList.remove('on'); }
       // 제목이 고리 안에 들어가게 글자 크기를 맞춘다
-      const room = 2 * ry - s - name - (phone ? (bare ? 40 : W < 375 ? 34 : 14) : 30); let fit = 1; title!.style.setProperty('--fit', '1');
+      if (few) {
+        const n = line ? N : left.length, gap = phone ? 18 : 44; rowS = Math.min(line ? (phone ? 84 : clamp(H * 0.15, 84, 140)) : s, (W - 28) / n - gap); rowY = top + rowS / 2;
+        const seat = (i: number, n: number) => (i - (n - 1) / 2) * (rowS + gap); left.forEach((r, j) => { r.to2 = seat(j, left.length); }); if (line) ring.forEach(r => { r.q = o.calm || gathered ? r.to2 : seat(r.i, N); }); else left.forEach(r => { r.q = r.to2; });
+      }
+      const low = line ? top + rowS + name : 0, room = line ? bottom - low - 14 : 2 * ry - s - name - (phone ? (bare ? 40 : W < 375 ? 34 : 14) : 30); let fit = 1; title!.style.setProperty('--fit', '1');
       for (let k = 0; k < 3 && title!.offsetHeight > room; k++) { fit = Math.max(0.6, fit * (room / title!.offsetHeight) * 0.99); title!.style.setProperty('--fit', String(fit)); }
-      title!.style.top = `${cy + name / 2 + (bare ? 9 : 0)}px`;
+      title!.style.top = `${line ? (low + bottom) / 2 : cy + name / 2 + (bare ? 9 : 0)}px`;
     }
     root.style.setProperty('--s', `${s}px`); measure(); shown = -1;
     const n = bodies.length, gap = phone ? Math.min(W / n, 150) : Math.min(W / (n + 1), 340);
@@ -66,7 +73,8 @@ export function runStage(root: HTMLElement, o: StageOptions) {
   function start(r: { id: string; u: number }) { // 떨어지기 전의 자리
     const slot = slots.get(r.id);
     if (text) { const a = slot!.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, k: 1 }; }
-    const th = along(r.u + turn), p = point(th); return { x: cx + p.x * (1 + jolt), y: cy + p.y * (1 + jolt), k: 0.92 - 0.08 * Math.cos(th - 0.7) };
+    const th = along(r.u + turn), p = point(th), at = { x: cx + p.x * (1 + jolt), y: cy + p.y * (1 + jolt), k: 0.92 - 0.08 * Math.cos(th - 0.7) }; if (!mix) return at;
+    const m = mover.get(r.id)!, bob = o.calm ? 0 : Math.sin(last / 900 + m.i * 1.4) * 4; return { x: at.x + (cx + m.q - at.x) * mix, y: at.y + (rowY + bob - jolt * 60 - at.y) * mix, k: at.k + (rowS / s - at.k) * mix };
   }
   const gravity = () => clamp(H * 3.3, 1500, 3400);
   function drop(b: Body, k: number) {
@@ -115,7 +123,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
       Object.assign(b, { on: true, hit: true, s: big, x: b.goal, y: floor - big / 2, a: 0, still: 99 }); b.el.classList.add('fell'); b.tag.classList.add('on');
     });
     if (!o.calm) for (let i = 0; i < 4; i++) { for (const b of bodies) if (b.on && (b.still < 61 || drag?.body === b)) step(b, dt / 4); apart(); }
-    if (o.calm || (bodies.length && bodies.every(b => b.on) && T > o.delay + 900)) for (const r of left) r.u += (r.to - r.u) * (o.calm ? 1 : 1 - Math.exp(-dt * 1.5));
+    if (o.calm || (bodies.length && bodies.every(b => b.on) && T > o.delay + 900)) { const e = o.calm ? 1 : 1 - Math.exp(-dt * 1.5); gathered = true; for (const r of left) { r.u += (r.to - r.u) * e; r.q += (r.to2 - r.q) * e; } if (few) mix += (1 - mix) * e; }
     for (const r of ring) {
       const b = bodyOf.get(r.id);
       if (b?.on) { b.s += (big - b.s) * Math.min(1, dt * 6); put(r.el, `translate3d(${px(b.x - s / 2)}px,${px(b.y - s / 2)}px,0) rotate(${b.a.toFixed(4)}rad) scale(${(b.s / s).toFixed(4)})`, 1); continue; }
@@ -134,7 +142,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
     const L = bodies.filter(b => b.on).sort((a, b) => a.x - b.x).map(b => ({ b, x: b.x, w: b.tw / 2 + (phone ? 5 : 10) }));
     for (let k = 0; k < 6; k++) { for (let i = 1; i < L.length; i++) { const over = L[i - 1].x + L[i - 1].w + L[i].w - L[i].x; if (over > 0) { L[i - 1].x -= over / 2; L[i].x += over / 2; } } for (const l of L) l.x = clamp(l.x, l.w, W - l.w); }
     for (const { b, x } of L) { const up = clamp((floor - b.y - b.s / 2) / (H * 0.6), 0, 1); const at = `translate3d(${px(x - b.tw / 2)}px,${px(floor)}px,0)`; if (was.get(b.tag) !== at) { was.set(b.tag, at); b.tag.style.transform = at; } put(b.shadow, `translate3d(${px(b.x)}px,${px(floor)}px,0) scale(${((b.s / 100) * (1 + up * 0.9)).toFixed(3)})`, px(1 - up * 0.85)); }
-    if (lit) { light += ((lit.on ? lit.x : light) - light) * (o.calm ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(light - shown) > 0.4) { shown = light; if (pool) pool.style.transform = `translate3d(${px(light - 280)}px,0,0)`; if (dim) dim.style.transform = `translate3d(${px(light - W)}px,0,0)`; } }
+    if (lit || shown < 0) { if (!lit) light = W / 2; light += ((lit?.on ? lit.x : light) - light) * (o.calm ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(light - shown) > 0.4) { shown = light; if (pool) pool.style.transform = `translate3d(${px(light - 280)}px,0,0)`; if (dim) dim.style.transform = `translate3d(${px(light - W)}px,0,0)`; } }
     if (!o.calm && !paused) raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);

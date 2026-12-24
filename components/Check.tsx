@@ -21,7 +21,7 @@ function Rest({ L, only }: { L: string[]; only: boolean }) {
 type Got = Found & { text: string; id: number };
 export type Given = { v: string; html?: string; id: number };
 export const Check = memo(function Check({ today, open, still = false, h: H = 'h2', given, onKeep }: { today: string; open?: Open; still?: boolean; h?: 'h1' | 'h2'; given?: Given; onKeep?: (ids: string[]) => void }) {
-  const [text, setText] = useState(''), [r, setR] = useState<Got | null>(null), out = useRef<HTMLDivElement>(null), [box, away] = useAway<HTMLElement>();
+  const [text, setText] = useState(''), [r, setR] = useState<Got | null>(null), out = useRef<HTMLDivElement>(null), field = useRef<HTMLTextAreaElement>(null), [box, away] = useAway<HTMLElement>();
   const [kept, setKept] = useState(0), hold = onKeep ?? ((L: string[]) => { const ids = [...new Set([...load().ids, ...L])]; save({ ids, seen: overNow(ids, today) }); });
   const take = (v: string, h = '') => { const md = h ? fromHtml(h) : ''; run(v, /\*\*|\n#|\n\|/.test(v) || !md ? v : md); };
   const run = (v: string, rich = v) => { const s = plain(v); if (!s) return; setText(v); const f = check(s, rich); if (s.length < 24 && !f.dead.length && !f.alive.length) f.rest = [s]; setR(o => ({ ...f, text: s, id: (o?.id ?? 0) + 1 })); setTimeout(() => { out.current?.focus({ preventScroll: true }); out.current?.scrollIntoView({ block: 'start', behavior: calmNow() ? 'auto' : 'smooth' }); }, 30); };
@@ -32,11 +32,12 @@ export const Check = memo(function Check({ today, open, still = false, h: H = 'h
     <H id="check-h">깔기 전에,<br /> 받은 답을 붙여 넣어 보세요</H>
     <form onSubmit={e => { e.preventDefault(); run(text); }}>
       <label className="sr" htmlFor="paste">AI가 해 준 답이나 앱 이름</label>
-      <textarea id="paste" value={text} rows={5} placeholder="AI 답을 통째로 붙여 넣거나, 앱 이름만 적어도 돼요" onChange={e => { setText(e.target.value); if (!e.target.value) setR(null); }} onPaste={e => { const v = e.clipboardData.getData('text'); if (v.length > 20 && !text) { e.preventDefault(); take(v, e.clipboardData.getData('text/html')); } }} />
+      <textarea ref={field} id="paste" value={text} rows={5} placeholder="AI 답을 통째로 붙여 넣거나, 앱 이름만 적어도 돼요" onChange={e => { setText(e.target.value); if (!e.target.value) setR(null); }} onPaste={e => { const v = e.clipboardData.getData('text'); if (v.length > 20 && !text) { e.preventDefault(); take(v, e.clipboardData.getData('text/html')); } }} />
       <div className="row"><button className="btn" type="submit" disabled={!text.trim()}>끝난 앱 찾기</button><button className="btn line" type="button" onClick={() => run(SAMPLE)}>예시로 해보기</button></div>
       <small>붙여 넣은 글은 이 화면 밖으로 나가지 않아요. 지금은 끝난 앱 {KNOWN_DEAD.length}개와 쓸 수 있는 앱 {Object.keys(APPS).length - KNOWN_DEAD.filter(e => e.id in APPS).length}개를 알아볼 수 있어요.</small>
     </form>
     <div ref={out} className="out" tabIndex={-1} aria-live="polite">{r && <div key={r.id}>
+      {r.text === plain(SAMPLE) && <p className="demo">예시로 넣어 본 답이에요.<button type="button" onClick={() => { setText(''); setR(null); field.current!.focus(); }}>내 답 넣기</button></p>}
       {n ? <Mine r={r} text={r.text} today={today} open={go} still={still || away} /> : <h3 className="one">{r.rest.length ? '아는 끝난 앱은 없었어요' : '앱 이름을 찾지 못했어요'}</h3>}
       {n > 0 && <ul className="found">{r.dead.map(e => <li key={e.id} className="bad"><img src={icon(e.id)} alt="" width={64} height={64} /><b>{e.n}</b><span>{dayOf(e)} {isOver(e, today) ? e.kind : `${e.kind} 예정`}{e.told && ', 받은 답도 알려 줬어요'}</span><div className="acts"><Cal e={e} today={today} /><a href={e.url} target="_blank" rel="noreferrer">{e.by}에서 확인하기</a></div></li>)}
         {r.alive.map(id => <li key={id}><img src={icon(id)} alt="" width={64} height={64} /><b>{fullName(id)}</b><span>{APPS[id].u ? `${day(APPS[id].u!, false)}에 업데이트` : '애플 앱스토어에 있어요'}{APPS[id].now && `, 지금 이름은 ${APPS[id].now}`}</span><a href={storeUrl(APPS[id])} target="_blank" rel="noreferrer">스토어에서 보기</a></li>)}</ul>}

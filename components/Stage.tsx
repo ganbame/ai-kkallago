@@ -1,6 +1,7 @@
 'use client';
 import { Fragment, memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AIS, APPS, asked, day, dayOf, deadIn, endedOf, eun, genrank, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
+import { SAMPLE } from '../lib/check.ts';
 import { MY, appOf, type MyApp } from '../lib/my.ts';
 import { runStage } from '../lib/stage.ts';
 
@@ -55,10 +56,10 @@ export function useAway<T extends HTMLElement>() {
 // 첫 화면에서 바로 붙여 넣는 칸. 줄바꿈이 남아야 이름을 잘 고르므로 한 줄짜리 textarea를 쓴다
 export type Run = (v: string, html?: string) => void;
 function Quick({ run }: { run: Run }) {
-  const [v, set] = useState(''), id = useId(), el = useRef<HTMLTextAreaElement>(null), go = () => { if (!v.trim()) return el.current!.focus(); run(v); set(''); };
+  const [v, set] = useState(''), id = useId(), el = useRef<HTMLTextAreaElement>(null), go = () => { run(v.trim() ? v : SAMPLE); set(''); }; // 붙여 넣을 답이 없으면 예시 답으로 보여 준다
   return <form className="quick" onSubmit={e => { e.preventDefault(); go(); }}><label className="sr" htmlFor={id}>AI에게 받은 답이나 앱 이름</label>
-    <textarea ref={el} id={id} rows={1} value={v} placeholder="받은 답 붙여 넣기" enterKeyHint="search" autoComplete="off" onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
-      onPaste={e => { const t = e.clipboardData.getData('text'); if (t.length > 20 && !v) { e.preventDefault(); run(t, e.clipboardData.getData('text/html')); } }} /><button type="submit">찾기</button></form>;
+    <textarea ref={el} id={id} rows={1} value={v} placeholder=" " enterKeyHint="search" autoComplete="off" onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
+      onPaste={e => { const t = e.clipboardData.getData('text'); if (t.length > 20 && !v) { e.preventDefault(); run(t, e.clipboardData.getData('text/html')); } }} /><span className="hint" aria-hidden="true">AI가 추천한 앱<span> 붙여 넣기</span></span><button type="submit">확인</button></form>;
 }
 function topicView(t: Topic, today: string, run: Run): View {
   const [a, q, b] = asked(t.q);
