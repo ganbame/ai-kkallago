@@ -15,11 +15,12 @@ function useGet<T>(url: string, given?: T) { // given: 서버가 화면을 그�
   }, [url, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return [st, useCallback(() => again(x => x + 1), [])] as const;
 }
+const fromApi = (week: string, at: string) => `가장 새로운 ${day(week, false)} 주의 답은 ${at}에 GenRank.com에서 바로 받아 셌어요.`;
 // 새로 잰 주가 있는지 화면에서 바로 확인한다. 있으면 숫자를 모두 새 답으로 바꾼다
 export function Fresh({ topics, checkedAt, onNew }: { topics: Topic[]; checkedAt?: string; onNew: (t: Topic[]) => void }) {
   const [week] = useState(topics[0].weeks.at(-1)!), [st, retry] = useGet<{ week: string; checkedAt: string; topics?: Topic[] }>(`/api/week?have=${week}`), d = st.s === 'ok' ? st.d : null;
   useEffect(() => { if (d?.topics) onNew(d.topics); }, [d, onNew]);
-  return <p className="fresh" role="status">{st.s === 'wait' ? (checkedAt ? `${day(week, false)} 주가 가장 새로운 답이에요. ${checkedAt}에 확인했어요.` : 'GenRank.com에 새로 잰 답이 있는지 보고 있어요.') : st.s === 'slow' ? `GenRank.com의 응답이 늦어요. ${day(week, false)} 주까지 받아 둔 답을 먼저 보여 줄게요.` : d ? `${day(d.week, false)} 주가 가장 새로운 답이에요. ${d.checkedAt}에 확인했어요.` : <>{!LIVE.off && '지금은 새 답을 받지 못했어요. '}{day(week, false).replace(' ', '\u00a0')} 주까지 받아 둔 답이에요.{!LIVE.off && <button onClick={retry}>다시 받기</button>}</>}</p>;
+  return <p className="fresh" role="status">{st.s === 'wait' ? (checkedAt ? fromApi(week, checkedAt) : 'GenRank.com에 새로 잰 답이 있는지 보고 있어요.') : st.s === 'slow' ? `GenRank.com의 응답이 늦어요. ${day(week, false)} 주까지 받아 둔 답을 먼저 보여 줄게요.` : d ? fromApi(d.week, d.checkedAt) : <>{!LIVE.off && '지금은 새 답을 받지 못했어요. '}{day(week, false).replace(' ', '\u00a0')} 주까지 받아 둔 답이에요.{!LIVE.off && <button onClick={retry}>다시 받기</button>}</>}</p>;
 }
 const how = { r: '추천', t: '끝났다고 알림', w: '조심하라고만 함', 0: '' } as const;
 // 이번 주 AI들이 이 앱을 어떻게 말했는지. GenRank.com에서 받은 답을 그 자리에서 읽어 그린다

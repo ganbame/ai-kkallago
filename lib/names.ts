@@ -21,7 +21,7 @@ const tidy = (x: string) =>
     .replace(/\s+(앱|어플)$/, '')
     .trim();
 const lead = (s: string) => s.replace(/^(?:[가-힣]+(?:면|려면|으로는|에는|에서는|기엔)|반면|특히|또는|그리고|대표|만약) (?=\S)/, '');
-const okay = (s: string) =>
+export const okay = (s: string) =>
   !COMMON.test(s) &&
   s.length > 1 &&
   s.length <= 20 &&

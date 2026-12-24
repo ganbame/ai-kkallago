@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AIS, APPS, asked, day, dayOf, deadIn, endedOf, eun, genrank, i_, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
+import { AIS, APPS, asked, day, dayOf, deadIn, endedOf, eun, genrank, i_, icon, isOver, tag, since, clash, type Ai, type Ended, type Topic } from '../lib/facts.ts';
 import { SAMPLE } from '../lib/check.ts';
 import { MY, appOf, type MyApp } from '../lib/my.ts';
 import { runStage } from '../lib/stage.ts';
@@ -42,10 +42,12 @@ function lines(t: Topic, today: string): Line {
   const n = t.apps.length, dead = deadIn(t); if (!dead.length) return [`${n}개 모두`, '쓸 수 있는 앱'];
   return [`${n}개 중 ${dead.length}개는`, dead.some(a => isOver(endedOf(a.id)!, today)) ? '끝난 앱' : '곧 끝나는 앱'];
 }
+// 같은 주, 같은 질문에 끝났다고 알려 준 AI가 있으면 그 사실을 함께 적는다
+function who(e: Ended, t: Topic, q: { ai: Ai; week: string }) { const c = clash(e); return c && c.week === q.week && c.topic === t.k && c.said.includes(q.ai) ? `${i_(e.n)} 끝났다고 ${i_(AIS[c.told])} 알려 줬는데 ${eun(AIS[q.ai])} 추천했어요` : `${e.n}, ${since(e, q.week)}에도 ${i_(AIS[q.ai])} 추천했어요`; }
 // 떨어진 앱을 AI가 뭐라고 추천했는지, 영화 자막처럼 무대 아래에 뜬다
 function Caption({ t, id, on, pick }: { t: Topic; id?: string; on: boolean; pick: (k: string) => void }) {
   const e = id ? endedOf(id) : undefined, q = e?.quote[t.k];
-  return <div className="cap" aria-live="off">{q ? <p key={e.id}><span className="who"><Words text={`${e.n}, ${since(e, q.week)}에도 ${i_(AIS[q.ai])} 추천했어요`} on={on} gap={40} /></span><q><Words text={`“${q.text}”`} on={on} from={5} gap={40} /></q><a className={on ? 'w on' : 'w'} href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(q.week, false)} 주 원문 보기</a></p>
+  return <div className="cap" aria-live="off">{q ? <p key={e.id}><span className="who"><Words text={who(e, t, q)} on={on} gap={40} /></span><q><Words text={`“${q.text}”`} on={on} from={5} gap={40} /></q><a className={on ? 'w on' : 'w'} href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(q.week, false)} 주 원문 보기</a></p>
     : <p><a href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com에서 {day(t.weeks.at(-1)!, false)} 주 원문 보기</a></p>}<p className="what"><span>AI가 추천한 앱이 <i>이미 </i>끝난 앱인지 찾아 줘요.</span> <a href="/my" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick('my'); }}>쓰는 앱 담아 두기</a></p></div>;
 }
 export function useAway<T extends HTMLElement>() {
@@ -59,7 +61,7 @@ function Quick({ run }: { run: Run }) {
   const [v, set] = useState(''), id = useId(), el = useRef<HTMLTextAreaElement>(null), go = () => { run(v.trim() ? v : SAMPLE); set(''); }; // 붙여 넣을 답이 없으면 예시 답으로 보여 준다
   return <form className="quick" onSubmit={e => { e.preventDefault(); go(); }}><label className="sr" htmlFor={id}>AI에게 받은 답이나 앱 이름</label>
     <textarea ref={el} id={id} rows={1} value={v} placeholder=" " enterKeyHint="search" autoComplete="off" onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
-      onPaste={e => { const t = e.clipboardData.getData('text'); if (t.length > 20 && !v) { e.preventDefault(); run(t, e.clipboardData.getData('text/html')); } }} /><span className="hint" aria-hidden="true">AI가 추천한 앱<span> 붙여 넣기</span></span><button type="submit">확인</button></form>;
+      onPaste={e => { const t = e.clipboardData.getData('text'); if (t.length > 20 && !v) { e.preventDefault(); run(t, e.clipboardData.getData('text/html')); } }} /><span className="hint" aria-hidden="true"><span>AI에게 받은 답</span><i>AI 답</i> 붙여 넣기</span><button type="submit">확인</button></form>;
 }
 function topicView(t: Topic, today: string, run: Run): View {
   const [a, q, b] = asked(t.q);

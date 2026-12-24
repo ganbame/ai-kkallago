@@ -3,7 +3,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { Mine } from './Mine.tsx';
 import { Cal } from './My.tsx';
 import { calmNow, useAway, type Open } from './Stage.tsx';
-import { APPS, SOON, TOPICS, aliveIn, day, dayOf, dday, fullName, genrank, heardBy, icon, isOver, doubt, reask, storeUrl, topicFor, type Soon, type Topic } from '../lib/facts.ts';
+import { APPS, SOON, TOPICS, aliveIn, day, dayOf, until, fullName, genrank, heardBy, icon, isOver, doubt, reask, storeUrl, topicFor, type Soon, type Topic } from '../lib/facts.ts';
 import { KNOWN_DEAD, SAMPLE, check, fromHtml, plain, type Dead, type Found } from '../lib/check.ts';
 import { load, overNow, save } from '../lib/my.ts';
 
@@ -26,8 +26,8 @@ export function Send({ title, path }: { title: string; path: string }) {
   return <p className="send"><button type="button" className="btn line" onClick={go}>{s || '이 소식 보내기'}</button></p>;
 }
 // 이번 주에 AI 몇 곳이 말한 앱인지. GenRank.com이 재지 않는 앱에는 붙이지 않는다
-function Heard({ id, topics, soon }: { id: string; topics: Topic[]; soon: Soon }) {
-  const h = heardBy(id, topics, soon); return h && h.k > 0 && <small>{day(h.week, false)} 주에 AI {h.n}곳 중 {h.k}곳{h.k === 1 ? '만' : '이'} 말했어요. <a href={genrank(h.slug)} target="_blank" rel="noreferrer">GenRank.com 원문</a></small>;
+function Heard({ id, topics, soon, dead }: { dead?: boolean; id: string; topics: Topic[]; soon: Soon }) {
+  const h = heardBy(id, topics, soon); return h && h.k > 0 && <small>{day(h.week, false)} 주에 AI {h.n}곳 중 {h.k}곳{h.k === 1 ? '만' : '이'} {dead ? '추천했어요' : '말했어요'}. <a href={genrank(h.slug)} target="_blank" rel="noreferrer">GenRank.com 원문</a></small>;
 }
 // 끝난 앱 대신 볼 앱. 같은 질문에 AI가 많이 말한, 쓸 수 있는 앱이나 회사가 옮겨 가라고 안내한 앱만 적는다
 function Instead({ e, topics }: { e: Dead; topics: Topic[] }) {
@@ -53,7 +53,7 @@ export const Check = memo(function Check({ topics = TOPICS, soon = SOON, today, 
     <div ref={out} className="out" tabIndex={-1} aria-live="polite">{r && <div key={r.id}>
       {r.text === plain(SAMPLE) && <p className="demo">예시로 넣어 본 답이에요.<button type="button" onClick={() => { setText(''); setR(null); field.current!.focus(); }}>내 답 넣기</button></p>}
       {n ? <Mine r={r} text={r.text} today={today} open={go} still={still || away} /> : <h3 className="one">{r.rest.length ? '아는 끝난 앱은 없었어요' : '앱 이름을 찾지 못했어요'}</h3>}
-      {n > 0 && <ul className="found">{r.dead.map(e => <li key={e.id} className="bad"><img src={icon(e.id)} alt="" width={64} height={64} /><b>{e.n}</b><span>{dayOf(e)} {isOver(e, today) ? e.kind : `${e.kind} 예정`}{e.told && ', 받은 답도 알려 줬어요'}{!isOver(e, today) && `, 오늘 깔면 ${dday(e.d, today)}일 쓸 수 있어요`}{isOver(e, today) && e.store === 'still' && '. 스토어에는 아직 있어요'}<Heard id={e.id} topics={topics} soon={soon} /></span><div className="acts"><Cal e={e} today={today} /><Instead e={e} topics={topics} /><a href={e.url} target="_blank" rel="noreferrer">{e.by}에서 확인하기</a></div></li>)}
+      {n > 0 && <ul className="found">{r.dead.map(e => <li key={e.id} className="bad"><img src={icon(e.id)} alt="" width={64} height={64} /><b>{e.n}</b><span>{dayOf(e)} {isOver(e, today) ? e.kind : `${e.kind} 예정`}{e.told && ', 받은 답도 알려 줬어요'}{!isOver(e, today) && `. ${until(e, today)}`}{isOver(e, today) && e.store === 'still' && '. 스토어에는 아직 있어요'}<Heard dead id={e.id} topics={topics} soon={soon} /></span><div className="acts"><Cal e={e} today={today} /><Instead e={e} topics={topics} /><a href={e.url} target="_blank" rel="noreferrer">{e.by}에서 확인하기</a></div></li>)}
         {r.alive.map(id => <li key={id}><img src={icon(id)} alt="" width={64} height={64} /><b>{fullName(id)}</b><span>{APPS[id].u ? `${day(APPS[id].u!, false)}에 업데이트` : '애플 앱스토어에 있어요'}{APPS[id].now && `, 지금 이름은 ${APPS[id].now}`}<Heard id={id} topics={topics} soon={soon} /></span><a href={storeUrl(APPS[id])} target="_blank" rel="noreferrer">스토어에서 보기</a></li>)}</ul>}
       {n > 0 && <div className="keep"><button className="btn line" type="button" disabled={kept === r.id} onClick={() => { hold([...r.dead.map(e => e.id), ...r.alive]); setKept(r.id); }}>{kept === r.id ? '내 앱에 담았어요' : `이 앱 ${n}개를 내 앱에 담기`}</button>{kept === r.id ? <a href="/my">내 앱 보기</a> : <small>담아 두면 다음에 왔을 때 그사이 끝난 앱부터 보여 줘요.</small>}</div>}
       {r.rest.length > 0 && <Rest L={r.rest} only={!n} />}

@@ -3,9 +3,9 @@ import apps from '../data/app-names.json' with { type: 'json' };
 import more from '../data/more-ended.json' with { type: 'json' };
 import { APPS, ENDED, type AppId } from './facts.ts';
 import { judge } from './judge.mjs';
-import { key, names } from './names.ts';
+import { key, names, okay } from './names.ts';
 
-export type Dead = { id: string; n: string; d: string; month?: boolean; kind: string; by: string; url: string; as: string[]; store?: 'gone' | 'still'; ask?: string; m?: string[]; to?: string }; // to: 회사가 옮겨 가라고 안내한 앱, m: 이름이 흔한 말이라 이 표기만 찾는다
+export type Dead = { id: string; n: string; d: string; month?: boolean; kind: string; by: string; url: string; as: string[]; store?: 'gone' | 'still'; ask?: string; m?: string[]; to?: string; after?: string; how?: string }; // to: 회사가 옮겨 가라고 안내한 앱, m: 이름이 흔한 말이라 이 표기만 찾는다
 export const KNOWN_DEAD: Dead[] = [...ENDED.map(e => ({ ...e, as: APPS[e.id].as })), ...(more as Dead[])];
 export type Mark = { id: string; at: readonly (readonly [number, number])[] };
 export type Found = { dead: (Dead & { told: boolean })[]; alive: AppId[]; marks: Mark[]; rest: string[] }; // rest: 앱 이름 같지만 목록에 없는 말
@@ -19,10 +19,10 @@ export const find = (text: string, names: string[]) => {
 };
 // 이름이 흔한 낱말인 앱은 앞뒤에 이런 말이 붙으면 다른 것이다: 포켓 와이파이, 바이브 코딩, 크림 파스타, 당근 케이크
 const NOT: Record<string, [before: RegExp | null, after: RegExp | null]> = {
-  pocket: [/(?:오즈모|osmo|dji|핫|스냅|스마트) ?$/i, /^(?: ?(?:와이파이|캐스트|북|몬|용|형|사이즈|머니|카메라|가이드|안에|속에)|에 (?:넣|쏙|들어)| (?:Casts?|Wi-?Fi|Option|FM|Guide|Book)\b)/i],
-  vibe: [null, /^ ?(?:코딩|코더|체크)/],
+  pocket: [/(?:오즈모|osmo|dji|핫|스냅|스마트) ?$/i, /^(?: ?(?:와이파이|캐스트|북|몬|용|형|사이즈|머니|카메라|가이드|스타일러스|프린터|티슈|거울|선풍기|안에|속에)|에 (?:넣|쏙|들어)| (?:Casts?|Wi-?Fi|Option|FM|Guide|Book)\b)/i],
+  vibe: [/(?:힙한|좋은|특유의|감성|공간|카페|전시장|여름|도시|편안한|자유로운) ?$/, /^(?: ?(?:코딩|코더|체크)|[가를] (?:있는|넘치|느껴|느끼))/],
   kream: [/(?:수분|핸드|재생|아이|영양|보습|휘핑|데이|나이트|사워|쉐이빙|바디|커스터드) ?$/, /^ ?(?:파스타|색|소스|치즈|빵|스프|수프|타입|제형|케이크|브륄레|커피|라떼|리조또|을 (?:바르|발라)|이 (?:느끼|부드))/],
-  karrot: [null, /^ ?(?:케이크|주스|라페|채|볶음|수프|스틱|김밥|과 채찍|을 (?:썰|볶|갈|넣))/],
+  karrot: [null, /^ ?(?:케이크|주스|라페|채|볶음|수프|스틱|김밥|과 채찍|[을은] (?:썰|볶|갈|넣|얇|깨끗|씻|채))/],
   nest: [null, /^ ?(?:허브|미니|오디오|캠|도어벨|온도|와이파이|Hub|Mini|Audio|Cam|Wifi|Doorbell)/i],
   melon: [null, /^ ?(?:빵|소다|맛|빙수|주스|우유|껍질)/],
   wavve: [null, /^ ?(?:펌|머리|파마)/],
@@ -39,7 +39,8 @@ const heardIn = (text: string, had: Mark[]) => {
 // text는 화면에 펼칠 글, rich는 제목과 굵은 글씨 표시가 남아 있는 원래 글
 export function check(text: string, rich = text): Found {
   const hits: Mark[] = [];
-  for (const e of KNOWN_DEAD) { const at = real(e.id, text, find(text, deadNames(e))); if (at.length) hits.push({ id: e.id, at }); }
+  const money = /가계부|YNAB|Credit Karma|예산/.test(text) && !/Mint Mobile|민트 ?모바일/i.test(text); // 'Mint'는 흔한 말이라 가계부 이야기일 때만 찾는다
+  for (const e of KNOWN_DEAD) { const at = real(e.id, text, find(text, e.id === 'mint' && money ? [...deadNames(e), 'Mint', '민트'] : deadNames(e))); if (at.length) hits.push({ id: e.id, at }); }
   for (const id of Object.keys(APPS) as AppId[]) { if (hits.some(h => h.id === id) || ENDED.some(e => e.id === id)) continue; const a = APPS[id], at = real(id, text, find(text, [a.n, ...a.as])); if (at.length) hits.push({ id, at }); }
   // '유튜브 뮤직' 안의 '유튜브'처럼 더 긴 이름 속에만 있는 이름은 뺀다
   const kept = hits.filter(h => h.at.some(([a, b]) => !hits.some(o => o !== h && o.at.some(([c, d]) => c <= a && d >= b && d - c > b - a)))).sort((x, y) => x.at[0][0] - y.at[0][0]);
@@ -47,10 +48,10 @@ export function check(text: string, rich = text): Found {
   // 더 긴 이름 속에 든 이름('네이버 지도' 속 '네이버')과 이미 찾은 앱은 뺀다
   const all = [...kept.map(h => ({ n: '', at: h.at })), ...heardIn(text, kept)], ear = all.filter(h => h.n && h.at.some(([a, b]) => !all.some(o => o !== h && o.at.some(([c, d]) => c <= a && d >= b && (d - c > b - a || !o.n))))), isHeard = (s: string) => ear.some(h => h.at.some(([a, b]) => key(text.slice(a, b)) === key(s)));
   // 문장 없이 이름만 적은 글('11번가, 티몬, 싸이월드')은 쉼표와 줄마다 이름 하나로 본다
-  const bits = text.split(/[,/·\n]+/).map(x => x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim()).filter(Boolean), bare = bits.length > 0 && bits.every(x => x.length <= (bits.length > 1 ? 16 : 23) && !/[.!?:]|(?:요|다|죠|까)$/.test(x));
-  const other = (bare && !(bits.length === 1 && ear.length) ? [...new Set(bits.length === 1 && / .* /.test(bits[0]) && /[가-힣]/.test(bits[0]) ? [bits[0].split(' ').at(-1)!] : bits)].filter(x => key(x).length > 1 && !isKnown(x)) : names(rich, s => isKnown(s) || isHeard(s))).filter(n => !got(n) && !ear.some(h => h.at.some(([a, b]) => { const p = key(text.slice(a, b)), q = key(n); return p === q || p.includes(q) || (bare && q.includes(p)); }) || new RegExp(`${esc(n)} ?\\(`).test(text) && h.at.some(([a]) => text.slice(0, a).trimEnd().endsWith(`${n}(`) || text.slice(0, a).trimEnd().endsWith(`${n} (`))));
+  const bits = (/[\t|]/.test(text) ? '' : text.replace(/\([^)]*\)/g, '')).split(/[,/·\n]+/).map(x => x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim()).filter(Boolean), bare = bits.length > 0 && bits.every(x => x.length <= (bits.length > 1 ? 16 : 23) && !/[.!?:]|(?:요|다|죠|까)$/.test(x));
+  const other = (bare && !(bits.length === 1 && ear.length + kept.length) ? [...new Set(bits.length === 1 && /(?:때|는|은|로|면|엔) /.test(bits[0]) ? [bits[0].split(' ').at(-1)!].filter(okay) : bits)].filter(x => key(x).length > 1 && !isKnown(x) && !/(?:추천|순위|비교|종류)$/.test(x)) : names(rich, s => isKnown(s) || isHeard(s))).filter(n => !got(n) && !ear.some(h => h.at.some(([a, b]) => { const p = key(text.slice(a, b)), q = key(n); return p === q || p.includes(q) || (bare && q.includes(p)); }) || new RegExp(`${esc(n)} ?\\(`).test(text) && h.at.some(([a]) => text.slice(0, a).trimEnd().endsWith(`${n}(`) || text.slice(0, a).trimEnd().endsWith(`${n} (`))));
   const place = (n: string) => { const i = text.toLowerCase().indexOf(n.toLowerCase()); return i < 0 ? 1e9 : i; }, rest = [...ear.map(h => ({ n: text.slice(...h.at[0]), i: h.at[0][0] })), ...other.map(n => ({ n, i: place(n) }))].sort((a, b) => a.i - b.i).map(x => x.n).filter((n, i, L) => L.findIndex(m => key(m) === key(n)) === i);
-  return { marks: kept, dead: kept.flatMap(h => { const e = KNOWN_DEAD.find(e => e.id === h.id); return e ? [{ ...e, told: judge(text, deadNames(e), EVERY) === 't' }] : []; }), alive: kept.flatMap(h => (h.id in APPS && !KNOWN_DEAD.some(e => e.id === h.id) ? [h.id as AppId] : [])), rest: rest.slice(0, 15) };
+  return { marks: kept, dead: kept.flatMap(h => { const e = KNOWN_DEAD.find(e => e.id === h.id); return e ? [{ ...e, told: judge(text, e.id === 'mint' && money ? [...deadNames(e), 'Mint', '민트'] : deadNames(e), EVERY) === 't' }] : []; }), alive: kept.flatMap(h => (h.id in APPS && !KNOWN_DEAD.some(e => e.id === h.id) ? [h.id as AppId] : [])), rest: rest.slice(0, 15) };
 }
 // 웹 화면에서 복사한 글에는 표시 기호 대신 태그가 딸려 온다. 이름을 고를 때 쓰려고 제목, 굵은 글씨, 목록, 표만 기호로 바꾼다
 export function fromHtml(html: string) {

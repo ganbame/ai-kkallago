@@ -91,8 +91,6 @@ export const asked = (q: string) => ['AI에게', q, q.endsWith('?') ? '라고 �
 export const deadWords = (today: string) => (ENDED.every(e => !e.soon) ? '끝난' : ENDED.some(e => !isOver(e, today)) ? '끝났거나 곧 끝나는' : '끝났거나 끝나 가던');
 
 // ── 여러 AI를 같이 재야만 보이는 것 ─────────────────────────────
-// 가장 최근에 저장한 주에서, 한 곳만 말한 앱과 두 곳 넘게 말한 앱 가운데 끝났거나 곧 끝나는 앱이 몇 개인지. 자동으로 센 주는 목록 밖의 새 앱을 모르므로 쓰지 않는다
-export const lonely = () => { const L = TOPICS.flatMap(t => t.apps), half = (M: typeof L) => ({ n: M.length, dead: M.filter(a => endedOf(a.id)).length }); return { week: LAST, one: half(L.filter(a => a.ais.length === 1)), more: half(L.filter(a => a.ais.length > 1)) }; };
 // 같은 주, 같은 질문에 한 AI는 끝났다고 알려 주고 다른 AI는 추천한 마지막 때
 export function clash(e: Ended, T: Topic[] = TOPICS) {
   const L = cells(e, T), at = L.filter(x => x.m === 't' && L.some(y => y.m === 'r' && y.week === x.week && y.topic === x.topic)).at(-1); if (!at) return null;
@@ -103,11 +101,13 @@ export const share = (T: Topic[], i: number) => T.reduce((s, t) => { const ais =
 // 끝나는 날이 정해졌는데도 AI가 추천하는 앱. 서버가 매주 다시 센다(lib/genrank.ts)
 export type Soon = { id: string; q: string; slug: string; week: string; ais: string; seen: string };
 export const SOON: Soon = todo;
-// 이번 주에 AI 몇 곳이 그 앱을 말했는지. 여러 질문에 나온 앱은 가장 많이 말한 질문으로 본다
+// 이번 주에 AI 몇 곳이 그 앱을 말했는지. 끝난 앱은 끝났다고 알려 준 곳을 빼고 추천한 곳만 센다. 여러 질문에 나온 앱은 가장 많이 말한 질문으로 본다
 export function heardBy(id: string, T: Topic[] = TOPICS, soon: Soon = SOON) {
   if (id === soon.id) return { k: [...soon.seen].filter(m => m === 'r').length, n: soon.ais.length, slug: soon.slug, week: soon.week };
   const L = T.flatMap(t => { const a = t.apps.find(a => a.id === id); return a ? [{ k: a.ais.length, n: t.ais.at(-1)!.length, slug: t.slug, week: t.weeks.at(-1)! }] : []; }); return L.sort((a, b) => b.k - a.k)[0] ?? null;
 }
 // 답에 붙은 출처를 세어 본 것. 같은 글이 되풀이해 붙은 답과, 종료 공지가 붙은 답(data/sources.json)
 export const SOURCES = sources;
+// 끝나는 날 전이라도 새로 가입하거나 거래할 수 없으면 '며칠 쓸 수 있다'고 하지 않는다
+export const until = (e: { d: string; after?: string; how?: string }, today: string) => (e.after && e.how ? e.how.replace(/^2026년 11월 27일부터/, '이제') : dday(e.d, today) ? `오늘 깔면 ${dday(e.d, today)}일 쓸 수 있어요` : '오늘이 마지막 날이에요');
 export const dday = (d: string, today: string) => Math.round((D(d) - D(today)) / 864e5);
