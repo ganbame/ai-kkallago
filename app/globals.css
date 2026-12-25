@@ -6,6 +6,8 @@ html.locked { overflow: hidden; }
 body { background: #fff; color: #000; font-family: var(--site-font, 'Wanted Sans Variable'), 'Wanted Sans Variable', 'Wanted Sans', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 18px; font-weight: 500; line-height: 1.5; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: break-word; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 img { display: block; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } /* 누르면 회색 네모 대신 눌린 것이 살짝 흐려진다 */
+:is(.under li > a, .more a, .hit, .tabs a, .top a, .origin a, .found a, .rest a, .foot a, .lead a, .src a):active { opacity: .55; }
 ul, ol { list-style: none; padding: 0; }
 button, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 h1, h2, h3 { font-weight: 600; text-wrap: balance; }
@@ -89,7 +91,10 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .under li { background: color-mix(in oklab, var(--c), #000 calc(43% + var(--n) * 37%)); }
 .under li > a { display: grid; grid-template-columns: auto 1fr auto; gap: 16px clamp(16px, 2vw, 30px); align-items: center; max-width: 1240px; margin: auto; padding: clamp(24px, 2.2vw, 32px) clamp(20px, 4vw, 56px); text-decoration: none; }
 .under li img { width: clamp(60px, 6vw, 88px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); height: auto; border-radius: 22.5%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
-.under li > a:hover img { transform: rotate(-7deg) scale(1.05); }
+@media (hover: hover) { .under li > a:hover img { transform: scale(1.06); } }
+/* 끝난 앱은 화면에 올라오면서 기울어진다. 받쳐 주지 않는 브라우저에서는 처음부터 기울어 있다 */
+.under .tip { rotate: -8deg; } @supports (animation-timeline: view()) { .under .tip { animation: tip linear both; animation-timeline: view(); animation-range: entry 100% cover 42%; } } @keyframes tip { from { rotate: 0deg; } 70% { rotate: -13deg; } 85% { rotate: -5deg; } to { rotate: -8deg; } }
+.basis { padding: clamp(36px, 4vw, 56px) 20px; text-align: center; background: color-mix(in oklab, var(--c), #000 80%); } .under .basis .origin { margin: 0 auto; padding: 0; }
 .under .who b { display: block; font-size: clamp(26px, 3.5vw, 50px); font-weight: 600; line-height: 1.1; letter-spacing: -.05em; }
 .under .who span, .under .cnt span { display: block; margin-top: 4px; font-size: clamp(16px, 1.25vw, 18px); }
 .under .cnt { text-align: right; } .under .cnt span { margin-top: 0; } .under .cnt b + span { margin-top: 4px; } .under .cnt b { display: block; font-size: clamp(26px, 3.5vw, 50px); font-weight: 600; line-height: 1.1; letter-spacing: -.05em; }
@@ -99,7 +104,7 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .ticks .kt { box-shadow: inset 0 0 0 clamp(1px, .14vw, 2px) #fff; }
 .weeks { grid-column: 1 / -1; display: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .weeks i { display: grid; place-items: center; height: 30px; border-radius: 7px; background: rgba(255, 255, 255, .14); font-style: normal; font-size: 16px; font-weight: 600; } .weeks .yes { color: #000; background: rgb(255 255 255 / var(--v)); } .weeks .none { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
-.key.slim { display: none; }
+.key.slim, .axis { display: none; }
 .under :focus-visible, .gone :focus-visible { outline-color: #fff; }
 
 /* 어느 AI가 많이 추천했나 */
@@ -140,7 +145,7 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .found img { grid-row: 1 / 3; width: 64px; height: 64px; border-radius: 22.5%; }
 .found b { font-size: 21px; font-weight: 600; line-height: 1.25; align-self: end; } .found span { grid-column: 2; align-self: start; font-size: 16px; line-height: 1.35; }
 .found a { grid-column: 3; grid-row: 1 / 3; min-height: 44px; display: grid; place-items: center; font-size: 16px; }
-.found .acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 18px; } .found .acts a { min-height: 44px; }
+.found .acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 18px; } .found .acts a { min-height: 44px; } .found em { font-style: normal; } .found .acts a > span { grid-area: 1 / 1; align-self: center; } .found .short { display: none; }
 .demo { padding-top: clamp(40px, 5vw, 64px); font-size: 18px; } .demo + .mine { margin-top: 20px; } .demo button { min-height: 44px; margin-left: 8px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
 .keep { margin-top: 28px; } .keep a { display: block; width: max-content; margin: 14px auto 0; } .keep small { display: block; margin-top: 10px; font-size: 16px; } .check .keep .btn:disabled { background: none; opacity: .7; }
 .found .bad img { rotate: -9deg; filter: saturate(.7); }
@@ -161,11 +166,12 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .bar { position: sticky; bottom: 14px; z-index: 5; display: flex; align-items: center; gap: 14px; width: max-content; max-width: 100%; margin: 44px auto 0; padding: 8px 8px 8px 22px; border-radius: 20px; background: #fff; box-shadow: 0 18px 34px -12px rgba(0, 0, 0, .55); font-weight: 600; } .bar .none { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
 /* GenRank.com에서 바로 받은 답 */
-.fresh { font-size: 16px; } .under header .fresh { margin-top: 10px; } .fresh button { min-height: 44px; margin-left: 8px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.fresh { font-size: 16px; } .basis .fresh { margin-top: 10px; } .fresh button { margin: -11px 0 -11px 8px; padding: 11px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .now { margin-top: clamp(56px, 6.5vw, 96px); } .now .qn { margin-top: 22px; font-size: 16px; } .now ul { max-width: 620px; margin: 14px auto 0; text-align: left; } .now li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; padding: 14px 0; border-top: 1px solid; border-color: color-mix(in srgb, currentColor 34%, transparent); } .now li b { font-weight: 600; } .now li i { justify-self: end; font-style: normal; font-size: 16px; } .now li span { grid-column: 1 / -1; } .now li q { grid-column: 1 / -1; quotes: none; line-height: 1.45; } .now .mt { font-weight: 600; } .now .none, .now .src { margin-top: 12px; font-size: 16px; }
 
 .foot { padding: 40px 20px 56px; text-align: center; background: var(--c); font-size: 16px; }
-.foot p + p { margin-top: 10px; } .foot span { display: block; } .foot .tiny { font-size: 13px; opacity: .8; } .foot a { display: inline-block; padding: 6px 0; }
+.foot p + p { margin-top: 10px; } .foot span { display: block; } .foot .tiny { font-size: 14px; } .foot a { display: inline-block; padding: 10px 0; }
+.dock { display: none; }
 
 /* 앱 한 개 이야기 */
 .sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; color: inherit; background: none; }
@@ -186,7 +192,7 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .log th { white-space: nowrap; font-weight: 500; font-size: 15px; text-align: left; } .log thead th { padding-bottom: 8px; text-align: center; } .log tr > :first-child { width: 128px; } .log td { height: 38px; padding: 0 3px; }
 .log td i { height: 26px; border-radius: 6px; } .log .key { margin-top: 20px; }
 .more ul { display: flex; justify-content: center; gap: clamp(18px, 3vw, 44px); margin-top: 26px; } .more a { display: grid; justify-items: center; text-decoration: none; } .more img { width: 88px; height: 88px; border-radius: 22.5%; } .more b { margin-top: 10px; font-weight: 600; } .more span { font-size: 16px; }
-.info .reask { margin-top: 56px; } .info.gone .reask p { background: rgba(255, 255, 255, .13); } .info.gone .btn { background: #fff; color: #000; }
+.info .reask { margin-top: 56px; } .info.gone .reask p { background: rgba(255, 255, 255, .13); } .info.gone .btn { background: #fff; color: #000; } .info.gone .btn.line { background: none; color: #fff; }
 
 .prose { max-width: 720px; margin: auto; padding: 96px 20px 80px; } .prose h1 { font-size: clamp(34px, 4.6vw, 64px); line-height: 1.14; letter-spacing: -.05em; } .prose h2 { margin-top: 56px; font-size: 26px; letter-spacing: -.035em; } .prose p, .prose ul { margin-top: 14px; } .prose li { padding: 6px 0; } .prose .two { column-gap: 32px; } @media (min-width: 720px) { .prose .two { columns: 2; } .prose .two li { break-inside: avoid; } } 
 
@@ -213,17 +219,24 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
   .under li > a { gap: 14px 14px; } .ticks, .key.wide { display: none; } .weeks { display: grid; } .key.slim { display: block; }
   .piles .rows { display: block; margin-top: 40px; } .piles ol { display: block; text-align: left; } .few { margin-top: 40px; } .few > p { text-align: left; }
   .piles li { grid-template-columns: auto 1fr auto; column-gap: 8px; justify-items: start; align-items: baseline; padding: 12px 0 14px; border-top: 2px solid #000; } .piles li b { grid-area: 1 / 3; width: auto; padding: 0; border: 0; } .piles .ai { grid-area: 1 / 1; } .piles .of { grid-area: 1 / 2; }
-  .heap { grid-area: 2 / 1 / 3 / 4; width: 100%; min-height: 0; flex-wrap: wrap; justify-content: flex-start; } .heap img { width: 28px; height: 28px; margin: 4px 3px 0 0; } .g1 .heap img { animation-name: heapm; animation-delay: calc(var(--i) * 46ms + var(--j) * 90ms); }
+  .heap { grid-area: 2 / 1 / 3 / 4; width: 100%; min-height: 0; flex-wrap: wrap; justify-content: flex-start; } .heap img { width: calc((100% - 36px) / 12); height: auto; aspect-ratio: 1; margin: 4px 3px 0 0; } /* 한 줄에 열둘이라 AI끼리 길이를 견줄 수 있다 */ .g1 .heap img { animation-name: heapm; animation-delay: calc(var(--i) * 46ms + var(--j) * 90ms); }
   .mine { --floor: 92px; padding-bottom: calc(var(--floor) + 130px); }
-  .found li { grid-template-columns: 56px 1fr; column-gap: 14px; } .found img { width: 56px; height: 56px; grid-row: 1 / 4; } .found a { grid-column: 2; grid-row: auto; justify-self: start; min-height: 36px; }
+  .found li { grid-template-columns: 56px 1fr; column-gap: 14px; padding: 16px 0 6px; } .found img { width: 56px; height: 56px; grid-row: 1 / 4; align-self: start; margin-top: 2px; } .found a { grid-column: 2; grid-row: auto; justify-self: start; }
+  .found .acts { position: relative; } .found em { display: block; } .found .short { display: inline; } .found .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cap .what { margin-top: 2px; font-size: 15.5px; letter-spacing: -.05em; } .cap .what a { display: inline; padding: 0; font-size: inherit; }
   .hint { left: 17px; font-size: 16px; } .hint span { display: none; }
   .quick { width: min(214px, 56vw); height: 54px; border-radius: 16px; padding: 5px; } .quick textarea { padding: 9px 2px 0 12px; font-size: 16px; } .quick button { min-width: 58px; font-size: 16px; border-radius: 12px; }
   .tabs a { padding: 0 9px; } .grid { grid-template-columns: repeat(4, 1fr); gap: 16px 4px; margin-top: 32px; } .grid img { width: 62px; height: 62px; }
-  .found .acts { grid-column: 2; grid-row: auto; justify-content: flex-start; gap: 0 16px; } .found .acts a { min-height: 36px; }
+  .found .acts { grid-column: 2; grid-row: auto; justify-content: flex-start; gap: 0 18px; }
   .rest li { padding: 12px 0 4px; } .rest li b { flex-basis: 100%; }
   .log tr > :first-child { width: 104px; } .log th { font-size: 14px; } .log thead th { font-size: 13px; letter-spacing: -.04em; } .log td { padding: 0 2px; } .lead a { display: block; width: max-content; margin: 6px auto 0; } .log td i { height: 24px; }
   .btn { font-size: 16px; padding: 0 18px; }
+  :is(.origin, .lead, .src, .found small, .prose p, .prose li, .info footer) a { padding: 9px 0; } .prose li { padding: 9px 0; }
+  .under header { padding: 64px 20px 12px; } .under header .axis { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; font-size: 16px; } .axis span:first-child { order: -1; } .axis::before { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, .4); } .under li .origin { display: none; } .under li > a { padding: 22px 20px 24px; }
+  .piles { padding: 64px 20px; } .own { margin-top: 64px; } .trio { margin-bottom: 30px; } .soon, .check { padding-top: 64px; padding-bottom: 64px; }
+  .check textarea { resize: none; field-sizing: content; max-height: 56svh; }
+  .log .key { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 24px; }
+  .dock { display: block; position: fixed; z-index: 6; left: 50%; bottom: 14px; translate: -50% 90px; visibility: hidden; transition: translate .34s cubic-bezier(.2, .8, .2, 1), visibility 0s .34s; } .dock.on { translate: -50% 0; visibility: visible; transition-delay: 0s; } .dock .btn { min-height: 54px; padding: 0 24px; border-radius: 17px; font-size: 17px; background: #fff; color: #000; box-shadow: 0 16px 30px -10px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .08); }
   .x { left: 50%; right: auto; top: auto; bottom: 16px; translate: -50% 0; box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .5); } .sheet .info { padding-bottom: 104px; }
 }
 @keyframes heapm { 0% { opacity: 0; transform: translateY(-36px); } 25% { opacity: 1; } 62% { transform: none; animation-timing-function: ease-out; } 78% { transform: translateY(-5px); animation-timing-function: ease-in; } 100% { opacity: 1; transform: none; } }
@@ -279,5 +292,4 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 /* 낮은 노트북에서도 입력 칸까지 한 화면에 들어오게 한다 */
 @media (min-width: 720px) and (max-height: 759px) { .top-screen.show { height: auto; min-height: 0; } .show .stage { height: calc(100svh - 132px); min-height: 508px; } .front.done .quick { order: -1; margin-bottom: 2px; } .show .stage { --seat: clamp(92px, 15.5svh, 118px); } .shelf { min-height: 52px; } .seat { margin-top: 1.2svh; } .all { min-height: 44px; margin-top: 8px; } .front { min-height: 128px; padding-top: 10px; padding-bottom: 10px; gap: 6px; } }
 @media (min-width: 720px) and (max-width: 1099px) { .show .scene:not(.playing) h1 { font-size: calc(min(6.8vw, 8.3svh) * var(--fit, 1)); } }
-.under header .origin { margin-top: 10px; padding-bottom: 0; } /* 바로 위 '이번 주' 줄과 겹치지 않게 */
 @media (max-width: 719px) and (max-height: 599px) { .told .big { max-width: none; font-size: min(7vw, 27px); } .told .more { font-size: 16px; } }

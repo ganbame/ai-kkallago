@@ -21,10 +21,11 @@ function Late({ e, topics }: { e: Ended; topics: Topic[] }) {
 export const Buried = memo(function Buried({ topics, today, open, onNew, checkedAt }: { checkedAt?: string; topics: Topic[]; today: string; open: Open; onNew: (t: Topic[]) => void }) {
   const L = [...ENDED].sort((a, b) => b.d.localeCompare(a.d)), sum = totals(topics), n = topics[0].weeks.length, care = ENDED.some(e => cells(e, topics).some(x => x.m === 'w')), top = latest(topics), auto = topics[0].auto, now = share(topics, -1), was = share(topics, -2);
   return <section className="under" aria-labelledby="under">
-    <header><h2 id="under">끝난 지 {days(top.e, top.n)} 된 앱도<br /> AI는 추천해요</h2><p>GenRank.com이 {n}주 동안 모은 AI 답 {sum.answers}편에서<br /> {deadWords(today)} 앱 {L.length}개를 {sum.r}번 추천했어요.{auto && ` 최근 ${auto}주는 자동으로 셌어요.`}</p><p className="week">이번 주에는 답 {now.n}편 중 {now.r}편이 추천했어요. 지난주는 {was.r}편이었어요.</p><Origin ks={topics.map(t => t.k)} topics={topics} /><Fresh topics={topics} checkedAt={checkedAt} onNew={onNew} />
+    <header><h2 id="under">끝난 지 {days(top.e, top.n)} 된 앱도<br /> AI는 추천해요</h2><p>GenRank.com이 {n}주 동안 모은 AI 답 {sum.answers}편에서<br /> {deadWords(today)} 앱 {L.length}개를 {sum.r}번 추천했어요.{auto && ` 최근 ${auto}주는 자동으로 셌어요.`}</p><p className="week">이번 주에는 답 {now.n}편 중 {now.r}편이 추천했어요. 지난주는 {was.r}편이었어요.</p>
       <p className="key wide"><span><i className="kr" />추천했어요</span><span><i className="kt" />끝났다고 알려 줬어요</span>{care && <span><i className="kw" />조심하라고만 했어요</span>}<span><i className="k0" />말하지 않았어요</span></p>
-      <p className="key slim">칸 하나가 한 주, 숫자는 추천한 답의 수예요.</p></header>
+      <p className="key slim">칸 하나가 한 주, 숫자는 추천한 답의 수예요.</p><p className="axis"><span>{day(topics[0].weeks[0], false)} 주</span><span>{day(topics[0].weeks.at(-1)!, false)} 주</span></p></header>
     <ol>{L.map((e, i) => <li key={e.id} style={{ '--n': i / (L.length - 1) } as CSSProperties}><a href={`/app/${e.id}`} onClick={ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); open(e.id, ev.currentTarget.querySelector('img')!); }}>
-      <img src={icon(e.id)} alt="" width={96} height={96} loading="lazy" /><span className="who"><b>{e.n}</b><span>{dayOf(e)} {isOver(e, today) ? e.kind : `${e.kind} 예정`}</span></span><Late e={e} topics={topics} /><Marks e={e} topics={topics} /></a><Origin ks={e.in} topics={topics} /></li>)}</ol>
+      <img className={isOver(e, today) ? 'tip' : undefined} src={icon(e.id)} alt="" width={96} height={96} loading="lazy" /><span className="who"><b>{e.n}</b><span>{dayOf(e)} {isOver(e, today) ? e.kind : `${e.kind} 예정`}</span></span><Late e={e} topics={topics} /><Marks e={e} topics={topics} /></a><Origin ks={e.in} topics={topics} /></li>)}</ol>
+    <div className="basis"><Origin ks={topics.map(t => t.k)} topics={topics} /><Fresh topics={topics} checkedAt={checkedAt} onNew={onNew} /></div>
   </section>;
 });
