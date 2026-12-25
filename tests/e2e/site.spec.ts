@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 const phone = { width: 390, height: 760 };
 const at = (page: Page, step: string) => expect(page.locator('.scene').last()).toHaveClass(new RegExp(`at-${step}`), { timeout: 15000 });
-// 연극을 끝까지 본다: 세 번 깔고, 드러난 말은 한 번 더 눌러 넘긴다
-async function finish(page: Page) { for (let i = 0; i < 3; i++) { await at(page, 'wait'); await page.locator('.shelf').last().press('Enter'); await at(page, 'told'); await page.waitForTimeout(900); await page.locator('.shelf').last().press('Enter'); } await expect(page.locator('.scene').last()).toHaveClass(/lit/, { timeout: 9000 }); }
+// 연극을 끝까지 본다: 세 번 깔고, 드러난 말은 저절로 넘어간다
+async function finish(page: Page) { for (let i = 0; i < 3; i++) { await at(page, 'wait'); await page.locator('.shelf').last().press('Enter'); await at(page, 'told'); } await expect(page.locator('.scene').last()).toHaveClass(/lit/, { timeout: 9000 }); }
 for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640 }, wide: { width: 1440, height: 900 } })) test(`첫 화면: ‘깔래요’를 누르면 파산한 앱이 넘어지고, 세 번이면 제목이 완성된다 (${n})`, async ({ page }) => {
   const bad: string[] = []; page.on('console', m => m.type() === 'error' && bad.push(m.text())); page.on('pageerror', e => bad.push(String(e)));
   await page.setViewportSize(size); await page.goto('/'); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱'); const front = await page.locator('.front').evaluate(e => e.getBoundingClientRect().height);
@@ -41,7 +41,7 @@ test('목록에 없는 앱도 이름을 찾아 스토어로 이어 준다', asyn
   await expect(page.locator('.rest li b')).toHaveText(['시그널', '라인']); await expect(page.getByRole('link', { name: '시그널 스토어에서 찾기' })).toHaveAttribute('href', /play\.google\.com\/store\/search\?.*%EC%8B%9C%EA%B7%B8%EB%84%90/); await expect(page.locator('.reask p')).toContainText('시그널, 라인은 지금 쓸 수 있는 앱인지');
 });
 test('GenRank.com에 새 주가 나오면 이어 세고, 못 받으면 저장한 값을 쓴다', async ({ page }) => {
-  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.soon h2')).toContainText('AI 3곳 중 2곳이 추천한 앱이'); await expect(page.locator('.soon .lead')).toContainText('1곳만 끝난다고 알려 줬어요'); await expect(page.locator('.under h2')).toContainText('1,209일'); await expect(page.locator('.under header')).toContainText('66번 추천했어요. 최근 1주는 자동으로 셌어요'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
+  await page.goto('http://localhost:4402/luxury'); await expect(page.locator('h1')).toContainText('6개 중 1개는'); await expect(page.locator('.soon h2')).toContainText('AI 3곳 중 2곳이 추천한 마이크로소프트 투두'); await expect(page.locator('.soon .lead')).toContainText('1곳만 끝난다고 알려 줬어요'); await expect(page.locator('.under h2')).toContainText('1,209일'); await expect(page.locator('.under .basis')).toContainText('66번 추천했어요. 최근 1주는 자동으로 셌어요'); await expect(page.locator('.foot')).toContainText('2026년 12월 27일에 시작한 주까지'); await expect(page.locator('.foot')).toContainText('확인했어요');
   await page.goto('http://localhost:4401/luxury'); await expect(page.locator('.foot')).toContainText('2026년 12월 20일에 시작한 주까지'); await expect(page.locator('.foot')).not.toContainText('확인했어요');
 });
 test('앱마다 자기 주소, 제목, 공유 그림이 있다', async ({ page, request }) => {
@@ -107,7 +107,7 @@ test('내 앱을 몇 개만 담으면 한 줄로 모이고, 끝난 앱은 그대
   }
 });
 test('앞으로 끝나는 앱과 숫자마다 GenRank.com 원문이 이어진다', async ({ page }) => {
-  await page.goto('/'); await expect(page.locator('.soon h2')).toContainText('AI 6곳 중 5곳이 추천한 앱이'); await expect(page.locator('.soon .lead a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\/productivity-todo-best-general$/);
+  await page.goto('/'); await expect(page.locator('.soon h2')).toContainText('AI 6곳 중 5곳이 추천한 마이크로소프트 투두'); await expect(page.locator('.soon .lead a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\/productivity-todo-best-general$/);
   await expect(page.locator('.under li .origin a')).toHaveCount(9); await expect(page.locator('.piles .why')).toContainText('7편 중 6편'); for (const a of await page.locator('.origin a').all()) await expect(a).toHaveAttribute('href', /^https:\/\/www\.genrank\.com\/ko-kr\/q\//);
   await page.goto('/check'); await page.fill('#paste', '할 일은 Microsoft To Do, 책은 오디오클립과 윌라'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.mine h3')).toContainText('앱 3개 중 2개는 끝났거나 곧 끝나는 앱'); await expect(page.locator('.found li').first()).toContainText('AI 6곳 중 5곳이 추천했어요'); await expect(page.getByRole('link', { name: '대신 볼 앱 밀리의서재' })).toBeVisible();
 });
