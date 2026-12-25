@@ -9,7 +9,7 @@ export type PlayOptions = { cast: { id: string; dead: boolean }[]; onStep: (act:
 type Actor = Pose & { id: string; dead: boolean; el: HTMLElement; tag: HTMLElement; shadow: HTMLElement; vy: number; down: boolean; side: number; tw: number; fit: number }; // side: 넘어지는 쪽, tw: 바닥에 적는 말의 폭, fit: 드러난 말 아래 남는 자리에 맞는 크기
 
 const BEAT = 300, TIP = 260; // 멀쩡히 서 있는 시간, 기울기 시작해서 정체가 드러나기까지의 시간
-const HOLD = { dead: 3600, live: 2300 }; // 드러난 말을 읽는 시간
+const HOLD = { dead: 3600, live: 2300 }, READ = { dead: 2400, live: 1300 }; // 드러난 말을 읽는 시간, 다시 눌러 넘길 수 있게 되는 때. 두 번 누른 손에 말이 사라지지 않게 한다
 const AUTO = 3000; // 아무도 손대지 않으면 첫 앱만 저절로 깔린다. 누르지 않는 사람도 첫 반전은 본다
 const PULL = 52; // 이만큼 아래로 끌면 선반이 열린다
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), px = (v: number) => Math.round(v * 100) / 100;
@@ -48,7 +48,7 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
   }
   // '깔래요'를 눌렀을 때. 드러난 말을 다 읽었으면 한 번 더 눌러 바로 넘어갈 수 있다
   function press() {
-    if (step === 'told' && clock > 700) return next();
+    if (step === 'told' && clock > READ[cast[act].dead ? 'dead' : 'live']) return next();
     if (step !== 'wait' && step !== 'enter') return; pull = { x: 0, y: 0 }; ground = 0; cast[act].vy = 0; go('fall');
   }
 
@@ -102,6 +102,7 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
     const b = cast.find(c => c.id === (el.dataset.app ?? el.dataset.tag)); if (b?.down) o.onOpen(b.id, b.el); else if (b === cast[act]) press();
   };
   const scrolled = () => { if (step === 'wait') clock = Math.min(clock, 500); }; addEventListener('scroll', scrolled, { passive: true }); // 훑어보는 중이면 3초를 다시 센다
+  const hold = (e: TouchEvent) => { if (hand && e.cancelable && scrollY <= 0 && e.touches[0].clientY > hand.y) e.preventDefault(); }; root.addEventListener('touchmove', hold, { passive: false }); // 위로 밀면 페이지가 내려가고, 맨 위에서 아래로 끌 때만 앱을 끈다
   const never = (e: Event) => e.preventDefault(), on = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, click, dragstart: never } as Record<string, (e: never) => void>;
   for (const [k, f] of Object.entries(on)) root.addEventListener(k, f as EventListener);
   return {
@@ -109,6 +110,6 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
     // 바닥에 내려온 앱과 서 있던 멀쩡한 앱의 자리. 아직 깔지 않은 끝난 앱은 고리에서 떨어진다
     poses: () => Object.fromEntries(cast.flatMap(({ id, x, y, s, a, down, dead }, i) => (down || (i === act && !dead) ? [[id, { x, y, s, a }]] : []))) as Record<string, Pose>, floor: () => floor,
     pause(v: boolean) { if (v === paused) return; paused = v; last = 0; if (!v && !raf) raf = requestAnimationFrame(frame); },
-    end() { gone = true; cancelAnimationFrame(raf); removeEventListener('scroll', scrolled); watch.disconnect(); for (const [k, f] of Object.entries(on)) root.removeEventListener(k, f as EventListener); cast.forEach(b => { b.el.classList.remove('hero', 'down'); if (!b.dead) { b.tag.classList.remove('on'); b.shadow.style.opacity = '0'; } }); if (still) still.style.visibility = ''; },
+    end() { gone = true; cancelAnimationFrame(raf); removeEventListener('scroll', scrolled); root.removeEventListener('touchmove', hold); watch.disconnect(); for (const [k, f] of Object.entries(on)) root.removeEventListener(k, f as EventListener); cast.forEach(b => { b.el.classList.remove('hero', 'down'); if (!b.dead) { b.tag.classList.remove('on'); b.shadow.style.opacity = '0'; } }); if (still) still.style.visibility = ''; },
   };
 }

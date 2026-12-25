@@ -14,7 +14,7 @@ export const Piles = memo(function Piles({ topics, today }: { topics: Topic[]; t
   const L = byAi(topics), most = Math.max(...L.map(x => x.n)), full = L.filter(x => x.n > most * 0.7), few = L.filter(x => x.n <= most * 0.7), top = full[0], none = full.filter(x => !x.r.length), own = naverOwn(topics);
   const box = useRef<HTMLDivElement>(null), [go, setGo] = useState<0 | 1 | 2>(2);
   useEffect(() => { if (calmNow()) return; setGo(0); const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(1); o.disconnect(); } }, { threshold: 0.3 }); o.observe(box.current!); return () => o.disconnect(); }, []);
-  return <section className="piles" aria-labelledby="piles"><h2 id="piles">{AIS[top.ai]}은 {top.r.length}번,<br /> {none.length === 1 ? `${AIS[none[0].ai]}는 0번 추천했어요` : '가장 많이 추천했어요'}</h2>
+  return <section className="piles" aria-labelledby="piles"><h2 id="piles">{deadWords(today)} 앱을<br /> {eun(AIS[top.ai])} {top.r.length}번,<br /> {none.length === 1 ? `${AIS[none[0].ai]}는 0번 추천했어요` : '가장 많이 추천했어요'}</h2>
     <div ref={box} className={`rows g${go}`}><ol style={{ '--cols': full.length } as CSSProperties}>{full.map((x, j) => <Pile key={x.ai} x={x} j={j} />)}</ol></div>
     <div className="own"><div className="trio">{(['audioclip', 'vibe', 'serieson'] as const).map(id => <img key={id} src={icon(id)} alt="" width={96} height={96} loading="lazy" />)}</div><h3>네이버 AI는 {deadWords(today)}<br /> 네이버 앱도 {own.r}번 추천했어요</h3></div>
     <Why><p>AI마다 답 {most}편에서 {deadWords(today)} 앱을 추천한 횟수예요.{few.length > 0 && ` 처음 4주만 잰 ${few.map(x => `${eun(AIS[x.ai])} ${x.n}편에서 ${x.r.length}번`).join(', ')}이에요.`}</p>

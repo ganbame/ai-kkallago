@@ -63,7 +63,7 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .app { position: absolute; left: 0; top: 0; transform-origin: 50% calc(var(--s, 110px) / 2); z-index: 2; width: var(--s, 110px); opacity: 0; text-align: center; text-decoration: none; will-change: transform; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .app img { width: var(--s, 110px); height: var(--s, 110px); border-radius: 22.5%; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 16px 26px -10px rgba(0, 0, 0, .34), 0 3px 6px rgba(0, 0, 0, .1); transition: box-shadow .3s; }
 .app .nm { display: block; position: relative; left: 50%; width: max-content; translate: -50% 0; margin-top: 7px; font-size: var(--name); font-weight: 600; line-height: 1.2; white-space: nowrap; transform-origin: 50% 0; }
-.app.fell { z-index: 4; touch-action: none; }
+.app.fell { z-index: 4; }
 .app.fell img { filter: saturate(.75) brightness(.96); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16); }
 .app.fell .nm, [data-bare] .nm { opacity: 0; } [data-bare] .nm { transition: opacity .5s; } [data-bare] .app:not(.fell) .nm.on { opacity: 1; }
 [data-grab], [data-grab] .app { cursor: grabbing; }
@@ -272,7 +272,7 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .shelf.open { opacity: 0; pointer-events: none; animation: trap .3s cubic-bezier(.5, 0, .9, .6) both; } /* 선반이 왼쪽을 축으로 아래로 열린다 */
 .all { pointer-events: auto; min-height: 46px; margin-top: 12px; padding: 0 18px; border: 0; border-radius: 13px; background: #fff; color: #000; font: inherit; font-size: 17px; font-weight: 600; letter-spacing: -.03em; cursor: pointer; }
 @keyframes shelf { from { opacity: 0; transform: scaleX(.7); } } @keyframes trap { from { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; transform: rotate(82deg); } }
-.playing .app { visibility: hidden; } .playing .app:is(.hero, .down) { visibility: visible; } .playing .app .nm { display: none; } .playing .hero { z-index: 4; touch-action: none; cursor: pointer; } .playing .tag:not(.on), .playing .tag b { visibility: hidden; }
+.playing .app { visibility: hidden; } .playing .app:is(.hero, .down) { visibility: visible; } .playing .app .nm { display: none; } .playing .hero { z-index: 4; cursor: pointer; } .playing .tag:not(.on), .playing .tag b { visibility: hidden; }
 .playing > .pool { opacity: .75; } .playing.dark > .pool { opacity: .3; } .playing > .dim { background: radial-gradient(420px 300px at 50% calc(100% - var(--floor)), rgba(0, 0, 0, .3), rgba(0, 0, 0, .58)); } /* 불이 꺼져도 바닥의 하얀 글씨가 읽히게 조명을 낮춘다 */
 .front { align-content: center; justify-items: center; gap: 10px; min-height: 128px; } .front .what { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; } .front .quick { margin: 0; color: #000; } .front .from { margin: -4px 0; }
 .show .ask :is(.lead-in, .lead-out) { display: none; }
@@ -303,3 +303,6 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 @media (max-width: 719px) { .soon .found li { grid-template-columns: 56px 1fr 48px; } .soon .found img { grid-row: 1 / 3; margin: 0; } .soon .found .cal.pin { justify-self: end; } .under .who b { font-size: 23px; } .piles li { padding: 14px 0 16px; } }
 .under header .from { margin: 14px 0 0; font-size: 16px; } .rest h3 + p { margin: 6px 0 0; font-size: 16px; }
 .soon .whys ul { width: max-content; max-width: 100%; margin-inline: auto; text-align: left; }
+/* 휴대폰의 닫기 단추 뒤에 띠를 깔아 글이 단추에 반쯤 가리지 않게 한다 */
+.bg.strip { display: none; } @media (max-width: 719px) { .bg.strip { display: block; inset: auto 0 0; z-index: 1; height: 98px; mask: linear-gradient(transparent, #000 16px); } }
+.info blockquote .src { margin-top: 10px; font-size: 16px; }

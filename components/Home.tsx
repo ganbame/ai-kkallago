@@ -54,7 +54,7 @@ export function Home({ topics: given, soon = SOON, first, today, checkedAt }: { 
     {k !== 'my' && <Dock />}
     <dialog ref={dlg} className="sheet" aria-label={show ? fullName(show) : undefined} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { const el = (e.target as HTMLElement).closest('a[href^="/app/"]'); if (el && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const id = el.getAttribute('href')!.slice(5) as AppId; setKept(id); setApp(id); history.replaceState(null, '', HASH.on ? `#/app/${id}` : `/app/${id}`); } }}>
       <button className="x" onClick={close}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><span>닫기</span></button>
-      {show && <><div className={`bg${endedOf(show) ? ' gone' : ''}`} style={{ '--c': topicFor(show, topics, k).c } as CSSProperties} /><AppInfo key={show} id={show} topics={topics} today={today} topic={t.k} /></>}{!show && <div className="bg" />}
+      {show && <>{['', ' strip'].map(s => <div key={s} className={`bg${endedOf(show) ? ' gone' : ''}${s}`} style={{ '--c': topicFor(show, topics, k).c } as CSSProperties} />)}<AppInfo key={show} id={show} topics={topics} today={today} topic={t.k} /></>}{!show && <div className="bg" />}
     </dialog>
   </div>;
 }

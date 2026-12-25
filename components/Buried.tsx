@@ -15,7 +15,7 @@ function Marks({ e, topics }: { e: Ended; topics: Topic[] }) {
 // 끝나고 며칠이 지난 뒤까지 추천했는지. 끝난 뒤의 추천이 없으면 횟수만 적는다
 function Late({ e, topics }: { e: Ended; topics: Topic[] }) {
   const n = tally(e, topics).r, l = late(e, topics);
-  return <span className="cnt"><b>{l ? `${days(e, l.n)} 뒤` : `${n}번`}</b><span>{l ? '에도 추천' : '추천'}</span></span>;
+  return <span className="cnt"><b>{l ? `${days(e, l.n)} 뒤` : `${n}번`}</b><span>{l ? '최근 추천' : '추천'}</span></span>;
 }
 // 아래로 갈수록 오래전에 끝난 앱. 같은 색 종이가 층마다 어두워진다
 export const Buried = memo(function Buried({ topics, today, open, onNew, checkedAt }: { checkedAt?: string; topics: Topic[]; today: string; open: Open; onNew: (t: Topic[]) => void }) {

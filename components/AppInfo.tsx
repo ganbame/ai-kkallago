@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties } from 'react';
-import { AIS, APPS, CHECKED, clash, daysAfter, aliveIn, always, i_, jong, since, cells, day, dayOf, endedOf, eun, fullName, genrank, icon, isOver, storeUrl, tally, topicFor, what, type Ai, type AppId, type Topic } from '../lib/facts.ts';
+import { AIS, APPS, CHECKED, clash, daysAfter, aliveIn, always, i_, jong, since, late, cells, day, dayOf, endedOf, eun, fullName, genrank, icon, isOver, storeUrl, tally, topicFor, what, type Ai, type AppId, type Topic } from '../lib/facts.ts';
 import { CopyAsk, Send } from './Check.tsx';
 import type { Said } from '../lib/genrank.ts';
 import { Now } from './Live.tsx';
@@ -21,7 +21,7 @@ export function AppInfo({ id, topics, today, topic, said, h = 'h2' }: { id: AppI
     </article>;
   }
   const over = isOver(e, today), n = tally(e, topics), L = cells(e, topics), alive = aliveIn(t).slice(0, 3), ever = always(e, topics), odd = clash(e, topics), after = a.u && over ? daysAfter(e, a.u) : 0;
-  const quote = (k: Topic['k']) => { const q = e.quote[k], T = topics.find(x => x.k === k)!; return q && <blockquote><h3>{since(e, q.week)}에 {i_(AIS[q.ai])} 한 말</h3><p>“{q.text}”</p><footer><Ext href={genrank(T.slug)}>GenRank.com에서 {day(q.week, false)} 주 원문 보기</Ext></footer></blockquote>; }, said1 = e.in.find(k => e.quote[k]);
+  const last = late(e, topics); const quote = (k: Topic['k']) => { const q = e.quote[k], T = topics.find(x => x.k === k)!; return q && <blockquote><h3>{since(e, q.week)}에 {i_(AIS[q.ai])} 한 말</h3><p>“{q.text}”</p><footer><Ext href={genrank(T.slug)}>GenRank.com에서 {day(q.week, false)} 주 원문 보기</Ext></footer>{last && last.week !== q.week && <p className="src">가장 최근 추천은 {since(e, last.week)}예요</p>}</blockquote>; }, said1 = e.in.find(k => e.quote[k]);
   return <article className="info gone" style={{ '--c': t.c } as CSSProperties}>
     <img className="face" src={icon(id)} alt="" width={160} height={160} /><H>{eun(name)}<br /> {dayOf(e)}에<br /> {what(e, today)}</H>
     <p className="lead">{e.how}. <Ext href={e.url}>{e.by}에서 확인하기</Ext></p>{!over && <div className="row"><Cal e={{ ...e, as: a.as }} today={today} /></div>}

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 const phone = { width: 390, height: 760 };
 const at = (page: Page, step: string) => expect(page.locator('.scene').last()).toHaveClass(new RegExp(`at-${step}`), { timeout: 15000 });
-// 연극을 끝까지 본다: 세 번 깔고, 드러난 말은 한 번 더 눌러 넘긴다
-async function finish(page: Page) { for (let i = 0; i < 3; i++) { await at(page, 'wait'); await page.locator('.shelf').last().press('Enter'); await at(page, 'told'); await page.waitForTimeout(900); await page.locator('.shelf').last().press('Enter'); } await expect(page.locator('.scene').last()).toHaveClass(/lit/, { timeout: 9000 }); }
+// 연극을 끝까지 본다: 세 번 깔고, 드러난 말은 저절로 넘어간다
+async function finish(page: Page) { for (let i = 0; i < 3; i++) { await at(page, 'wait'); await page.locator('.shelf').last().press('Enter'); await at(page, 'told'); } await expect(page.locator('.scene').last()).toHaveClass(/lit/, { timeout: 9000 }); }
 for (const [n, size] of Object.entries({ phone, small: { width: 360, height: 640 }, wide: { width: 1440, height: 900 } })) test(`첫 화면: ‘깔래요’를 누르면 파산한 앱이 넘어지고, 세 번이면 제목이 완성된다 (${n})`, async ({ page }) => {
   const bad: string[] = []; page.on('console', m => m.type() === 'error' && bad.push(m.text())); page.on('pageerror', e => bad.push(String(e)));
   await page.setViewportSize(size); await page.goto('/'); await expect(page.locator('h1')).toContainText('15개 중 2개는 끝난 앱'); const front = await page.locator('.front').evaluate(e => e.getBoundingClientRect().height);
