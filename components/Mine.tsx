@@ -10,7 +10,7 @@ export function Mine({ r, text, today, open, still }: { r: Found; text: string; 
   const el = useRef<HTMLDivElement>(null), ctl = useRef<ReturnType<typeof runStage>>(null), [on, setOn] = useState(false), [dark, setDark] = useState(false), [gone, setGone] = useState(false), fn = useRef(open); fn.current = open;
   const n = r.dead.length + r.alive.length, d = r.dead.length, over = r.dead.filter(e => isOver(e, today)).length, end = over === d ? '끝난 앱' : over ? '끝났거나 곧 끝나는 앱' : '곧 끝나는 앱', seen = new Set<string>();
   const all = r.rest.length ? '확인한 앱' : '앱';
-  const title = d && r.rest.length ? `${end} ${d}개를 찾았어요` : n === 1 ? `${eun(d ? r.dead[0].n : fullName(r.alive[0]))} ${d ? end : '쓸 수 있는 앱'}` : d ? `${all} ${n}개 중 ${d}개는 ${end}` : `${all} ${n}개 모두 쓸 수 있는 앱`;
+  const title = d && r.rest.length ? `${end} ${d}개를 찾았어요` : n === 1 ? `${eun(d ? r.dead[0].n : fullName(r.alive[0]))} ${d ? end : '쓸 수 있는 앱'}` : d === n ? `${all} ${n}개 모두 ${end}` : d ? `${all} ${n}개 중 ${d}개는 ${end}` : `${all} ${n}개 모두 쓸 수 있는 앱`;
   useEffect(() => {
     const calm = calmNow(); if (!d) { setOn(true); return; } if (calm) { setOn(true); setGone(true); }
     ctl.current = runStage(el.current!, { calm, wait: 0, delay: 620, onOpen: (id, e) => fn.current(id, e), onDark: v => { setDark(v); if (v) setGone(true); }, onHit: () => setOn(true) });

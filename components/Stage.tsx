@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AIS, APPS, asked, castOf, clash, day, dayOf, deadIn, endedOf, eul, eun, genrank, i_, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
+import { AIS, APPS, asked, castOf, dayOf, deadIn, endedOf, eul, eun, genrank, i_, icon, isOver, since, tag, type Topic } from '../lib/facts.ts';
 import { SAMPLE } from '../lib/check.ts';
 import { MY, appOf, type MyApp } from '../lib/my.ts';
 import { runPlay, type Step } from '../lib/play.ts';
@@ -22,17 +22,17 @@ export function Props({ items }: { items: Item[] }) {
 }
 
 const tie = (s: string) => s.replaceAll(' ', '\u00a0'); // 줄이 바뀌어도 AI 이름이나 '299일 뒤'가 둘로 나뉘지 않게 묶는다
-// 연극 한 장면: 누가 무엇을 추천했는지(who, say), 깔고 나서 드러나는 말(told)
-type Act = { id: string; dead: boolean; who: string; say: string; told: string; more: string; week?: string }; // week: 그 말을 받은 주
+// 연극 한 장면에는 문장이 하나만 보인다: 깔기 전에는 누가 추천했는지(who), 깔고 나면 드러나는 말(told)
+// 드러나는 말에 이름이 있으므로 그동안 바닥의 이름은 감춘다(lib/play.ts). 인용, 끝난 이유, 업데이트 날짜는 앱을 누르면 나온다(components/AppInfo.tsx)
+type Act = { id: string; dead: boolean; who: string; told: string };
 const PUSH = ['깔래요', '이것도 깔래요', '마지막으로 깔래요'];
 function actsOf(t: Topic): Act[] {
   const n = t.ais.at(-1)!.length;
   return castOf(t).map(({ id, ais }) => {
     const a = APPS[id], e = endedOf(id), q = e?.quote[t.k];
-    // 쓸 수 있는 앱은 저장해 둔 인용이 없다. 말을 지어내지 않고 어느 AI들이 말했는지만 적는다
-    if (!e || !q) return { id, dead: false, who: `AI ${n}곳 중 ${ais.length}곳이 ${eul(a.n)} 말했어요`, say: ais.map(x => tie(AIS[x])).join(', '), told: `${eun(a.n)} ${tie('쓸 수 있는')} 앱이에요`, more: a.u ? `${day(a.u, false)}에 업데이트됐어요` : '애플 앱스토어에 있어요' };
-    const c = clash(e), also = c && c.week === q.week && c.topic === t.k && c.said.includes(q.ai); // 같은 주, 같은 질문에 끝났다고 알려 준 AI가 있으면 함께 적는다
-    return { id, dead: true, who: `${i_(AIS[q.ai])} ${eul(e.n)} 추천했어요`, say: `“${q.text}”`, told: `${e.n}, ${since(e, q.week).replace(/(판매가|새|일반|약|\S+일) (?=\S)/g, '$1\u00a0')}에도 ${i_(tie(AIS[q.ai]))} 추천했어요`, more: `${e.how}${also ? `. ${tie('같은 주에')} ${eun(AIS[c.told])} 끝났다고 알려 줬어요` : ''}`, week: q.week };
+    if (!e || !q) return { id, dead: false, who: `${tie(ais.length === n ? `AI ${n}곳 모두` : `AI ${n}곳 중 ${ais.length}곳이`)} ${eul(tie(a.n))} 말했어요`, told: `${eun(tie(a.n))} ${tie('쓸 수 있는')} 앱이에요` };
+    const told = `${eun(tie(e.n))} ${since(e, q.week).replace('판매가 끝나고', '판매 종료').replace(/(판매|새|일반|약|\S+일) (?=\S)/g, '$1\u00a0')}에도 ${i_(tie(AIS[q.ai]))} 추천했어요`;
+    return { id, dead: true, who: `${i_(tie(AIS[q.ai]))} ${eul(tie(e.n))} 추천했어요`, told };
   });
 }
 // 장면마다 벽에 적히는 말과, 앱이 서 있는 '깔래요' 선반. 글은 모두 서버가 그린 화면에 들어 있고 차례가 되면 보인다
@@ -40,8 +40,8 @@ function Play({ acts, act, step, press, skip }: { acts: Act[]; act: number; step
   const told = step === 'told', open = told || step === 'fall';
   return <div className="play">
     <div className="acts">{acts.map((a, i) => <div key={a.id} className="act" aria-hidden={i !== act || undefined}>
-      <div className={i === act && !told ? 'talk on' : 'talk'}><p className="who">{a.who}</p><p className="say"><Words text={a.say} on={i === act && !told} gap={i ? 45 : 0} /></p></div>
-      <div className={`told${i === act && told ? ' on' : ''}${a.dead ? '' : ' fine'}`} inert={!(i === act && told)}><p className="big"><Words text={a.told} on={i === act && told} gap={70} /></p><p className="more">{a.more}</p></div>
+      <div className={i === act && !told ? 'talk on' : 'talk'}><p className="say"><Words text={a.who} on={i === act && !told} gap={i ? 45 : 0} /></p></div>
+      <div className={i === act && told ? 'told on' : 'told'} inert={!(i === act && told)}><p className={a.told.length > 29 ? 'big long' : 'big'}><Words text={a.told} on={i === act && told} gap={70} /></p></div>
     </div>)}</div>
     <div className="seat"><img src={icon(acts[0].id)} alt="" width={150} height={150} /></div>
     <button type="button" className={open ? 'shelf open' : 'shelf'} aria-label={`${APPS[acts[act].id as keyof typeof APPS].n} 깔기`} onClick={press}>{PUSH[act]}</button>
@@ -91,24 +91,21 @@ export function useAway<T extends HTMLElement>() {
 }
 // 첫 화면에서 바로 붙여 넣는 칸. 줄바꿈이 남아야 이름을 잘 고르므로 한 줄짜리 textarea를 쓴다
 export type Run = (v: string, html?: string) => void;
-function Quick({ run, done = false }: { run: Run; done?: boolean }) {
+function Quick({ run }: { run: Run }) {
   const [v, set] = useState(''), id = useId(), el = useRef<HTMLTextAreaElement>(null), go = () => { run(v.trim() ? v : SAMPLE); set(''); }; // 붙여 넣을 답이 없으면 예시 답으로 보여 준다
   return <form className="quick" onSubmit={e => { e.preventDefault(); go(); }}><label className="sr" htmlFor={id}>AI에게 받은 답이나 앱 이름</label>
     <textarea ref={el} id={id} rows={1} value={v} placeholder=" " enterKeyHint="search" autoComplete="off" onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
-      onPaste={e => { const t = e.clipboardData.getData('text'); if (t.length > 20 && !v) { e.preventDefault(); run(t, e.clipboardData.getData('text/html')); } }} /><span className="hint" aria-hidden="true">{done ? '내가 받은 답도 붙여 넣기' : <><span>AI에게 받은 답</span><i>AI 답</i> 붙여 넣기</>}</span><button type="submit">확인</button></form>;
+      onPaste={e => { const t = e.clipboardData.getData('text'); if (t.length > 20 && !v) { e.preventDefault(); run(t, e.clipboardData.getData('text/html')); } }} /><span className="hint" aria-hidden="true"><span>AI에게 받은 답</span><i>AI 답</i> 붙여 넣기</span><button type="submit">확인</button></form>;
 }
 function topicView(t: Topic, today: string): View {
-  const [a, q, b] = asked(t.q), acts = actsOf(t), n = deadIn(t), over = n.some(a => isOver(endedOf(a.id)!, today));
-  return { c: t.c, ask: <><span className="lead-in">{a} </span><q>{q}</q><span className="lead-out">{b}</span>{n.length > 0 && <span className="cue"> AI가 말한 {t.apps.length}개 중 {n.length}개는 {over ? '이미 끝난' : '곧 끝나는'} 앱이에요</span>}</>, head: ['AI가 깔라는', '대로 깔았더니'], end: lines(t, today), acts, items: t.apps.map(a => { const e = endedOf(a.id); return { id: a.id, n: APPS[a.id].n, href: `/app/${a.id}`, tag: e && tag(e, today), cast: acts.some(x => x.id === a.id) }; }) };
+  const [a, q, b] = asked(t.q), acts = actsOf(t);
+  return { c: t.c, ask: <><span className="lead-in">{a} </span><q>{q}</q><span className="lead-out">{b}</span></>, head: ['AI가 깔라는', '대로 깔았더니'], end: lines(t, today), acts, items: t.apps.map(a => { const e = endedOf(a.id); return { id: a.id, n: APPS[a.id].n, href: `/app/${a.id}`, tag: e && tag(e, today), cast: acts.some(x => x.id === a.id) }; }) };
 }
-// 무대 앞자리. 연극을 보는 동안에도, 끝난 뒤에도 받은 답을 바로 붙여 넣는다. 끝나면 대표 근거와 인용이 함께 남는다
+// 무대 앞자리. 연극을 보는 동안에도, 끝난 뒤에도 받은 답을 바로 붙여 넣는다
 function Front({ t, done, run, onUse, pick }: { t: Topic; done: boolean; run: Run; onUse: () => void; pick: (k: string) => void }) {
-  const el = useRef<HTMLDivElement>(null), top = useRef(0), proof = actsOf(t).find(a => a.dead);
-  // 근거가 붙어 띠가 커질 때 무대 바닥과 같은 빠르기로 올라온다(lib/stage.ts의 sink)
-  useLayoutEffect(() => { const y = el.current!.offsetTop, d = top.current - y; top.current = y; if (done && d > 0 && !calmNow()) el.current!.animate([0, 1, 2, 3, 4, 5, 6].map(i => ({ transform: `translateY(${i === 6 ? 0 : d * Math.exp(-0.7 * i)}px)` })), 600); }, [done, t.k]);
-  return <div ref={el} className={done ? 'cap front done' : 'cap front'} onFocus={onUse}>
-    {done && proof ? <div className="proof"><p className="who">{proof.told}</p><q>{proof.say}</q></div> : <p className="what">AI가 추천한 앱이 이미 끝난 앱인지 찾아 줘요</p>}<Quick run={run} done={done} />
-    <p className="from"><a href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com {day(proof?.week ?? t.weeks.at(-1)!, false)} 주 원문 보기</a>{done && <a href="/my" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick('my'); }}>쓰는 앱 담아 두기</a>}</p></div>;
+  return <div className={done ? 'cap front done' : 'cap front'} onFocus={onUse}>
+    <p className="what">AI가 추천한 앱 중 끝난 앱을 찾아 줘요</p><Quick run={run} />
+    <p className="from"><a href={genrank(t.slug)} target="_blank" rel="noreferrer">GenRank.com 원문 보기</a>{done && <a href="/my" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick('my'); }}>쓰는 앱 담아 두기</a>}</p></div>;
 }
 // 고른 앱이 고리를 돌고, 끝난 앱만 떨어진다. 고르기 전에는 많이 쓰는 앱을 보여 준다
 const GHOST = ['youtube', 'melon', 'netflix', 'karrot', 'spotify', 'coupangplay', 'bunjang', 'millie', 'tving', 'ytmusic', 'genie', 'joongna'];
