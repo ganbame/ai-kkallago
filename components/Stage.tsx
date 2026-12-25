@@ -31,7 +31,7 @@ function actsOf(t: Topic): Act[] {
   return castOf(t).map(({ id, ais }) => {
     const a = APPS[id], e = endedOf(id), q = e?.quote[t.k];
     if (!e || !q) return { id, dead: false, who: `${tie(ais.length === n ? `AI ${n}곳 모두` : `AI ${n}곳 중 ${ais.length}곳이`)} ${eul(tie(a.n))} 말했어요`, told: `${eun(tie(a.n))} ${tie('쓸 수 있는')} 앱이에요` };
-    const told = `${eun(tie(e.n))} ${since(e, q.week).replace(/(판매가|새|일반|약|\S+일) (?=\S)/g, '$1\u00a0')}에도 ${i_(tie(AIS[q.ai]))} 추천했어요`;
+    const told = `${eun(tie(e.n))} ${since(e, q.week).replace('판매가 끝나고', '판매 종료').replace(/(판매|새|일반|약|\S+일) (?=\S)/g, '$1\u00a0')}에도 ${i_(tie(AIS[q.ai]))} 추천했어요`;
     return { id, dead: true, who: `${i_(tie(AIS[q.ai]))} ${eul(tie(e.n))} 추천했어요`, told };
   });
 }
@@ -41,7 +41,7 @@ function Play({ acts, act, step, press, skip }: { acts: Act[]; act: number; step
   return <div className="play">
     <div className="acts">{acts.map((a, i) => <div key={a.id} className="act" aria-hidden={i !== act || undefined}>
       <div className={i === act && !told ? 'talk on' : 'talk'}><p className="say"><Words text={a.who} on={i === act && !told} gap={i ? 45 : 0} /></p></div>
-      <div className={i === act && told ? 'told on' : 'told'} inert={!(i === act && told)}><p className="big"><Words text={a.told} on={i === act && told} gap={70} /></p></div>
+      <div className={i === act && told ? 'told on' : 'told'} inert={!(i === act && told)}><p className={a.told.length > 29 ? 'big long' : 'big'}><Words text={a.told} on={i === act && told} gap={70} /></p></div>
     </div>)}</div>
     <div className="seat"><img src={icon(acts[0].id)} alt="" width={150} height={150} /></div>
     <button type="button" className={open ? 'shelf open' : 'shelf'} aria-label={`${APPS[acts[act].id as keyof typeof APPS].n} 깔기`} onClick={press}>{PUSH[act]}</button>

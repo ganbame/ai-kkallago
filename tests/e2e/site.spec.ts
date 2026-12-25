@@ -109,7 +109,7 @@ test('내 앱을 몇 개만 담으면 한 줄로 모이고, 끝난 앱은 그대
 test('앞으로 끝나는 앱과 숫자마다 GenRank.com 원문이 이어진다', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.soon h2')).toContainText('AI 6곳 중 5곳이 추천한 앱이'); await expect(page.locator('.soon .lead a')).toHaveAttribute('href', /genrank\.com\/ko-kr\/q\/productivity-todo-best-general$/);
   await expect(page.locator('.under li .origin a')).toHaveCount(9); await expect(page.locator('.piles .why')).toContainText('7편 중 6편'); for (const a of await page.locator('.origin a').all()) await expect(a).toHaveAttribute('href', /^https:\/\/www\.genrank\.com\/ko-kr\/q\//);
-  await page.goto('/check'); await page.fill('#paste', '할 일은 Microsoft To Do, 책은 오디오클립과 윌라'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.mine h3')).toContainText('앱 3개 중 2개는 끝났거나 곧 끝나는 앱'); await expect(page.locator('.found li').first()).toContainText('AI 6곳 중 5곳이 추천했어요'); await expect(page.getByRole('link', { name: '같은 질문에 많이 나온 밀리의서재 보기' })).toBeVisible();
+  await page.goto('/check'); await page.fill('#paste', '할 일은 Microsoft To Do, 책은 오디오클립과 윌라'); await page.getByRole('button', { name: '끝난 앱 찾기' }).click(); await expect(page.locator('.mine h3')).toContainText('앱 3개 중 2개는 끝났거나 곧 끝나는 앱'); await expect(page.locator('.found li').first()).toContainText('AI 6곳 중 5곳이 추천했어요'); await expect(page.getByRole('link', { name: '대신 볼 앱 밀리의서재' })).toBeVisible();
 });
 test('서버가 그린 화면에도 이번 주 답이 들어 있고, 홈 화면 아이콘이 있다', async ({ request }) => {
   const html = await (await request.get('http://localhost:4402/app/balaan')).text(); expect(html).toContain('발란과 머스트잇, 트렌비가 좋아요'); expect(html).not.toContain('AI 답을 받고 있어요');

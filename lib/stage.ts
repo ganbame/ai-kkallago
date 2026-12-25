@@ -44,7 +44,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
   function layout() {
     const oldW = W, oldFloor = floor; W = root.clientWidth; H = root.clientHeight; phone = W < 720; cx = W / 2;
     floor = H - parseFloat(getComputedStyle(root).getPropertyValue('--floor'));
-    big = text ? (phone ? 60 : 88) : floorSize(W, H);
+    big = text ? (phone ? Math.min(60, (W - 32) / (bodies.length * 1.14)) : 88) : floorSize(W, H);
     if (text) s = [...slots.values()].find(Boolean)!.offsetWidth;
     else {
       const top = ask!.offsetTop + ask!.offsetHeight + (phone ? 10 : 18), bottom = floor - big * (phone ? 1.08 : 1) - (o.lie ? big * 0.14 : 0); // 기운 앱은 모서리만큼 더 높다
@@ -66,7 +66,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
       title!.style.top = `${line ? (low + bottom) / 2 : cy + name / 2 + (bare ? 9 : 0)}px`;
     }
     root.style.setProperty('--s', `${s}px`); measure(); shown = -1;
-    const n = bodies.length, gap = phone ? Math.min(W / n, 150) : Math.min(W / (n + 1), 340);
+    const n = bodies.length, tight = !!text && phone && W / n < 112, gap = tight ? (W - 40 - big) / (n - 1) : phone ? Math.min(W / n, 150) : Math.min(W / (n + 1), 340); root.toggleAttribute('data-tight', tight);
     bodies.forEach((b, k) => { b.goal = cx + (k - (n - 1) / 2) * gap; if (oldW && b.on) { b.x = b.held ? (b.x * W) / oldW : b.goal; b.y += floor - oldFloor; b.still = 0; } });
   }
   layout(); const falls = bodies.filter(b => !o.from?.[b.id]); // 아직 떨어지지 않은 끝난 앱
@@ -153,7 +153,7 @@ export function runStage(root: HTMLElement, o: StageOptions) {
       const u = Math.round(50 / p.k) / 50; if (r.nm && u !== r.nu) { r.nu = u; r.nm.style.transform = `scale(${u})`; } // 아이콘이 작아져도 이름은 같은 크기로 보인다
     }
     // 앱이 많아 이름을 다 못 적을 때는 고리 맨 위를 지나는 앱만 이름을 켠다. 이미 켜진 이름과 겹치면 기다린다
-    if (bare && !text) {
+    if (bare && !phone && !text) { // 휴대폰에서는 몇 개만 이름이 보이면 빠진 것처럼 보여서 모두 감춘다
       const L = left.map(r => ({ r, p: point(along(r.u + turn)) })), high = (y: number, k: number) => y < -ry * k;
       for (const { r, p } of L) if (r.named && !(high(p.y, 0.95) && Math.abs(p.x) + r.nw / 2 < W / 2 - 4)) { r.named = false; r.nm!.classList.remove('on'); }
       for (const { r, p } of [...L].sort((a, b) => Math.abs(a.p.x) - Math.abs(b.p.x))) if (!r.named && r.nm && high(p.y, 0.965) && Math.abs(p.x) + r.nw / 2 < W / 2 - 10 && (o.calm || T > o.wait + r.i * 34 + 620) && !L.some(x => x.r.named && Math.abs(x.p.x - p.x) < (x.r.nw + r.nw) / 2 + 8)) { r.named = true; r.nm.classList.add('on'); }

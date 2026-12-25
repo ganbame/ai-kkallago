@@ -6,6 +6,7 @@ import { MY, appOf, load, overNow, save } from '../lib/my.ts';
 import { AppInfo } from './AppInfo.tsx';
 import { Buried } from './Buried.tsx';
 import { Check, type Given } from './Check.tsx';
+import { Dock } from './Dock.tsx';
 import { Foot } from './Foot.tsx';
 import { Pick } from './My.tsx';
 import { Piles } from './Piles.tsx';
@@ -29,7 +30,7 @@ export function Home({ topics: given, soon = SOON, first, today, checkedAt }: { 
   const close = useCallback(() => { if (own.current) history.back(); else { setApp(null); go(`/${k}`); } }, [k]);
   useEffect(() => { const sync = () => { const r = read(); if (r.k) setK(r.k); else if (r.home) setK(start.current); if (r.app) setKept(r.app); setApp(r.app); if (!r.app) own.current = false; }; addEventListener('popstate', sync); if (HASH.on && read().app) sync(); return () => removeEventListener('popstate', sync); }, [first]);
   // 주소가 바뀌면 브라우저 제목과 휴대폰 위쪽 색도 따라간다
-  useEffect(() => { document.title = app ? titleOf(appMeta(app, today)) : k === 'my' ? '내가 쓰는 앱 가운데 끝난 앱이 있는지 보기' : titleOf(read().home ? homeMeta(today, topics) : topicMeta(t, today)); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c); }, [app, k, c, t, today, topics]);
+  useEffect(() => { document.title = app ? titleOf(appMeta(app, today)) : k === 'my' ? '내가 쓰는 앱 가운데 끝난 앱이 있는지 보기' : titleOf(read().home ? homeMeta(today, topics) : topicMeta(t, today)); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', app ? getComputedStyle(dlg.current!.querySelector('.bg')!).backgroundColor : c); document.body.style.background = c; }, [app, k, c, t, today, topics]);
   // 누른 아이콘이 창 속의 큰 아이콘 자리까지 날아가고, 닫으면 제자리로 돌아온다
   useEffect(() => {
     const d = dlg.current!, src = from.current, calm = calmNow() || !src?.isConnected, bg = d.querySelector<HTMLElement>('.bg')!, face = d.querySelector<HTMLElement>('.face'), body = [...d.querySelectorAll<HTMLElement>('.info > *:not(.face)')];
@@ -49,6 +50,7 @@ export function Home({ topics: given, soon = SOON, first, today, checkedAt }: { 
   return <div className="site" style={{ '--c': c } as CSSProperties}>
     <main><Stage topics={topics} k={k} pick={pick} today={today} open={open} still={!!app} my={my} run={run} />{k === 'my' ? <Pick ids={my.ids} today={today} onSave={ids => { keep(ids); scrollTo({ top: 0, behavior: calmNow() ? 'auto' : 'smooth' }); }} /> : <><Buried topics={topics} today={today} open={open} onNew={setTopics} checkedAt={checkedAt} /><Piles topics={topics} today={today} /></>}<Soon soon={soon} today={today} /><Check topics={topics} soon={soon} today={today} open={open} still={!!app} given={ask} onKeep={add} /></main>
     <Foot week={t.weeks.at(-1)!} slug={t.slug} checkedAt={checkedAt} />
+    {k !== 'my' && <Dock />}
     <dialog ref={dlg} className="sheet" aria-label={show ? fullName(show) : undefined} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { const el = (e.target as HTMLElement).closest('a[href^="/app/"]'); if (el && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const id = el.getAttribute('href')!.slice(5) as AppId; setKept(id); setApp(id); history.replaceState(null, '', HASH.on ? `#/app/${id}` : `/app/${id}`); } }}>
       <button className="x" onClick={close}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><span>닫기</span></button>
       {show && <><div className={`bg${endedOf(show) ? ' gone' : ''}`} style={{ '--c': topicFor(show, topics, k).c } as CSSProperties} /><AppInfo key={show} id={show} topics={topics} today={today} topic={t.k} /></>}{!show && <div className="bg" />}

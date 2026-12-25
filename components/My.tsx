@@ -5,7 +5,7 @@ import { LIVE } from './Live.tsx';
 import { FIRST, REST, appOf, calendar, idOf, type MyApp } from '../lib/my.ts';
 
 // 서버가 있으면 진짜 파일 주소를 쓴다. 아이폰은 data: 주소를 열지 못할 때가 있다
-export const Cal = ({ e, today }: { e: NonNullable<MyApp['dead']>; today: string }) => !isOver(e, today) && <a className="cal" href={LIVE.off ? `data:text/calendar;charset=utf-8,${encodeURIComponent(calendar(e))}` : `/api/cal/${e.id}`} download={`${e.n} 끝나는 날.ics`}>캘린더에 끝나는 날 넣기</a>;
+export const Cal = ({ e, today }: { e: NonNullable<MyApp['dead']>; today: string }) => !isOver(e, today) && <a className="cal" href={LIVE.off ? `data:text/calendar;charset=utf-8,${encodeURIComponent(calendar(e))}` : `/api/cal/${e.id}`} download={`${e.n} 끝나는 날.ics`}>캘린더에 넣기</a>;
 // 쓰는 앱 고르기. 끝난 앱도 표시 없이 섞여 있고, 다 고르면 무대에서 떨어진다
 export function Pick({ ids, today, onSave }: { ids: string[]; today: string; onSave: (ids: string[]) => void }) {
   const [L, setL] = useState(ids), [more, setMore] = useState(false), [name, setName] = useState(''), box = useRef<HTMLUListElement>(null), was = ids.join(); useEffect(() => setL(ids), [was]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -17,6 +17,6 @@ export function Pick({ ids, today, onSave }: { ids: string[]; today: string; onS
     <ul ref={box} className="grid">{shown.map(id => { const a = appOf(id); return a && <li key={id}><button type="button" aria-pressed={L.includes(id)} onClick={() => flip(id)}><img src={a.img} alt="" width={96} height={96} loading="lazy" /><span>{a.n}</span></button></li>; })}</ul>
     {!more && <button className="btn line" type="button" onClick={() => setMore(true)}>앱 더 보기</button>}
     <form onSubmit={e => { e.preventDefault(); add(); }}><label htmlFor="own">없는 앱은 이름을 적어 주세요</label><div><input id="own" value={name} maxLength={24} autoComplete="off" enterKeyHint="done" onChange={e => setName(e.target.value)} /><button className="btn" type="submit" disabled={!name.trim()}>담기</button></div></form>
-    {(L.length > 0 || ids.length > 0) && <div className="bar"><span aria-live="polite">{L.length}개 골랐어요</span>{L.length > 0 && <button type="button" className="none" onClick={() => setL([])}>비우기</button>}<button className="btn" type="button" onClick={() => onSave(L)}>{L.length ? '끝난 앱 보기' : '저장하기'}</button></div>}
+    {(L.length > 0 || ids.length > 0) && <div className="bar"><span aria-live="polite">{L.length}개<i> 골랐어요</i></span>{L.length > 0 && <button type="button" className="none" onClick={() => setL([])}>비우기</button>}<button className="btn" type="button" onClick={() => onSave(L)}>{L.length ? '끝난 앱 보기' : '저장하기'}</button></div>}
   </section>;
 }
