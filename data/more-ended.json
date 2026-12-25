@@ -85,7 +85,7 @@
    "U+ 카카오내비",
    "유플러스 카카오내비"
   ],
-  "d": "2026-09-30",
+  "d": "2026-09-29",
   "kind": "종료",
   "by": "인사이트",
   "url": "https://www.insight.co.kr/news/575829"
@@ -190,8 +190,8 @@
   ],
   "d": "2025-12-16",
   "kind": "파산",
-  "by": "딜사이트",
-  "url": "https://dealsite.co.kr/articles/153419"
+  "by": "한국경제",
+  "url": "https://www.hankyung.com/article/202512167091g"
  },
  {
   "id": "wemakeprice",
@@ -304,8 +304,8 @@
   ],
   "d": "2024-12-31",
   "kind": "종료",
-  "by": "나인투파이브구글",
-  "url": "https://9to5google.com/2023/09/28/google-jamboard/"
+  "by": "구글 워크스페이스",
+  "url": "https://workspaceupdates.googleblog.com/2023/09/the-next-phase-of-digital-whiteboarding-for-google-workspace.html"
  },
  {
   "id": "cazzle",
