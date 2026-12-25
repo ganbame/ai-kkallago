@@ -7,6 +7,7 @@ import { AppInfo } from './AppInfo.tsx';
 import { Buried } from './Buried.tsx';
 import { Check, type Given } from './Check.tsx';
 import { Foot } from './Foot.tsx';
+import { Guess } from './Guess.tsx';
 import { Pick } from './My.tsx';
 import { Piles } from './Piles.tsx';
 import { Soon } from './Soon.tsx';
@@ -47,7 +48,7 @@ export function Home({ topics: given, soon = SOON, first, today, checkedAt }: { 
     }
   }, [app]);
   return <div className="site" style={{ '--c': c } as CSSProperties}>
-    <main><Stage topics={topics} k={k} pick={pick} today={today} open={open} still={!!app} my={my} run={run} />{k === 'my' ? <Pick ids={my.ids} today={today} onSave={ids => { keep(ids); scrollTo({ top: 0, behavior: calmNow() ? 'auto' : 'smooth' }); }} /> : <><Buried topics={topics} today={today} open={open} onNew={setTopics} checkedAt={checkedAt} /><Piles topics={topics} today={today} /></>}<Soon soon={soon} today={today} /><Check topics={topics} soon={soon} today={today} open={open} still={!!app} given={ask} onKeep={add} /></main>
+    <main><Stage topics={topics} k={k} pick={pick} today={today} open={open} still={!!app} my={my} run={run} />{k === 'my' ? <Pick ids={my.ids} today={today} onSave={ids => { keep(ids); scrollTo({ top: 0, behavior: calmNow() ? 'auto' : 'smooth' }); }} /> : <Buried topics={topics} today={today} open={open} onNew={setTopics} checkedAt={checkedAt} />}<Guess topics={topics} today={today} look={k === 'my'} onNew={setTopics} />{k !== 'my' && <Piles topics={topics} today={today} />}<Soon soon={soon} today={today} /><Check topics={topics} soon={soon} today={today} open={open} still={!!app} given={ask} onKeep={add} /></main>
     <Foot week={t.weeks.at(-1)!} slug={t.slug} checkedAt={checkedAt} />
     <dialog ref={dlg} className="sheet" aria-label={show ? fullName(show) : undefined} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { const el = (e.target as HTMLElement).closest('a[href^="/app/"]'); if (el && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const id = el.getAttribute('href')!.slice(5) as AppId; setKept(id); setApp(id); history.replaceState(null, '', HASH.on ? `#/app/${id}` : `/app/${id}`); } }}>
       <button className="x" onClick={close}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><span>닫기</span></button>
