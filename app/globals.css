@@ -229,7 +229,6 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 @keyframes heapm { 0% { opacity: 0; transform: translateY(-36px); } 25% { opacity: 1; } 62% { transform: none; animation-timing-function: ease-out; } 78% { transform: translateY(-5px); animation-timing-function: ease-in; } 100% { opacity: 1; transform: none; } }
 @media (min-width: 720px) and (max-height: 960px) { .title { --fit: .82; } }
 @media (max-width: 374px) { h2, .check h1 { font-size: 30px; } .tabs a { padding: 0 7px; } .quick { width: 190px; } .quick textarea { padding-left: 11px; letter-spacing: -.055em; } .hint { left: 16px; letter-spacing: -.055em; } .quick button { min-width: 50px; } }
-.told[data-tight] .more { visibility: hidden; }
 @media (min-width: 720px) and (max-height: 759px) { .title { --fit: .6; } .top-screen { min-height: 716px; } .quick { height: 54px; margin-top: 10px; } .quick textarea { padding-top: 8px; } }
 /* 코드가 오기 전 제목 크기. lib/stage.ts가 맞출 크기를 화면 높이별로 재서 적었다 */
 @media (max-width: 719px) and (min-height: 740px) and (max-height: 784px) { .title { --fit: .76; } }
@@ -244,40 +243,41 @@ h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.28; letter-spacing: -.0
 .hint i { display: none; font-style: normal; } @media (max-width: 719px) { .hint i { display: inline; } }
 .more .origin a { display: inline; text-decoration: underline; }
 
-/* 첫 화면의 연극: 벽에 AI의 말, 그 아래 '깔래요' 선반에 선 앱, 바닥. 움직임은 lib/play.ts */
-.show .stage { --seat: clamp(120px, 21svh, 190px); }
+/* 첫 화면의 연극: 벽에 제목, 물은 말, AI의 답 한 줄. 그 아래 '깔래요' 선반에 선 앱, 바닥. 움직임은 lib/play.ts
+   깔고 나면 제목과 물은 말이 비켜서 드러난 말 한 문장만 남는다. --y는 제목의 자리, --t는 제목 글자 크기 */
+.show .stage { --seat: clamp(130px, 24svh, 220px); }
 .title h1:focus { outline: none; }
-.playing .title { top: 112px; transform: translateX(-50%); --fit: 1; } .playing .title h1 { font-size: clamp(44px, 7.2svh, 68px); white-space: nowrap; } .playing .end { position: absolute; left: 0; right: 0; opacity: 0; } .playing .title .m { display: none; }
-.play { position: absolute; z-index: 3; left: 0; right: 0; top: calc(112px + clamp(44px, 7.2svh, 68px) * 1.12 + 1.8svh); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.playing { --y: 84px; --t: clamp(44px, 7.2svh, 68px); } .playing .title { top: var(--y); transform: translateX(-50%); --fit: 1; } .playing .title h1 { font-size: var(--t); white-space: nowrap; } .playing .ask { top: calc(var(--y) + var(--t) * 1.12 + 1.4svh); font-size: 20px; line-height: 1.4; }
+.playing :is(.title, .ask) { transition: opacity .16s; } .playing:is(.at-fall.dark, .at-told) :is(.title, .ask) { opacity: 0; } .playing .end { position: absolute; left: 0; right: 0; opacity: 0; } .playing .title .m { display: none; }
+.play { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--y) + var(--t) * 1.12 + 28px + 2.2svh); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .acts { display: grid; width: 100%; } .act { grid-area: 1 / 1; display: grid; } .talk, .told { grid-area: 1 / 1; padding: 0 20px; text-align: center; opacity: 0; } .talk.on, .told.on { opacity: 1; } .told.on { pointer-events: auto; }
 .talk .w, .told .w { opacity: 0; } .talk .w.on, .told .w.on { opacity: 1; }
-.talk .who { font-size: 20px; } .talk .say { max-width: 24em; min-height: 1.34em; margin: 4px auto 0; font-size: clamp(24px, 3.5svh, 32px); font-weight: 600; line-height: 1.34; letter-spacing: -.04em; text-wrap: balance; }
-.told { height: 0; } .told .big { max-width: 13em; margin: auto; font-size: clamp(40px, 6.6svh, 62px); font-weight: 600; line-height: 1.18; letter-spacing: -.05em; text-wrap: balance; }
-.told .more { max-width: 20em; margin: 1.6svh auto 0; font-size: 20px; text-wrap: balance; } .dark :is(.talk, .told) { color: #fff; }
-.seat { width: var(--seat); height: var(--seat); margin: 2.6svh 0 14px; } .seat img { width: 100%; height: 100%; border-radius: 22.5%; }
+.talk .say { max-width: 24em; margin: auto; font-size: clamp(26px, 3.9svh, 36px); font-weight: 600; line-height: 1.34; letter-spacing: -.04em; text-wrap: balance; }
+.told { height: 0; margin-top: calc(var(--t) * -.9); } .told .big { max-width: 13em; margin: auto; font-size: clamp(40px, 6.6svh, 62px); font-weight: 600; line-height: 1.18; letter-spacing: -.05em; text-wrap: balance; }
+.dark :is(.talk, .told) { color: #fff; }
+.seat { width: var(--seat); height: var(--seat); margin: 3svh 0 14px; } .seat img { width: 100%; height: 100%; border-radius: 22.5%; }
 .shelf { pointer-events: auto; min-width: 264px; min-height: 60px; padding: 0 26px; border: 0; border-radius: 16px; background: #000; color: #fff; font: inherit; font-size: 22px; font-weight: 600; letter-spacing: -.03em; cursor: pointer; box-shadow: 0 20px 26px -14px rgba(0, 0, 0, .5); transform-origin: 20px 50%; flex: none; animation: shelf .34s cubic-bezier(.2, 1.3, .4, 1) both; }
 .shelf.open { opacity: 0; pointer-events: none; animation: trap .3s cubic-bezier(.5, 0, .9, .6) both; } /* 선반이 왼쪽을 축으로 아래로 열린다 */
 .all { pointer-events: auto; min-height: 46px; margin-top: 12px; padding: 0 18px; border: 0; border-radius: 13px; background: #fff; color: #000; font: inherit; font-size: 17px; font-weight: 600; letter-spacing: -.03em; cursor: pointer; }
 @keyframes shelf { from { opacity: 0; transform: scaleX(.7); } } @keyframes trap { from { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; transform: rotate(82deg); } }
-.playing .app { visibility: hidden; } .playing .app:is(.hero, .down) { visibility: visible; } .playing .app .nm { display: none; } .playing .hero { z-index: 4; touch-action: none; cursor: pointer; } .playing .tag:not(.on) { visibility: hidden; }
+.playing .app { visibility: hidden; } .playing .app:is(.hero, .down) { visibility: visible; } .playing .app .nm { display: none; } .playing .hero { z-index: 4; touch-action: none; cursor: pointer; } .playing .tag:not(.on), .playing .tag b { visibility: hidden; }
 .playing > .pool { opacity: .75; } .playing.dark > .pool { opacity: .3; } .playing > .dim { background: radial-gradient(420px 300px at 50% calc(100% - var(--floor)), rgba(0, 0, 0, .3), rgba(0, 0, 0, .58)); } /* 불이 꺼져도 바닥의 하얀 글씨가 읽히게 조명을 낮춘다 */
-.front { align-content: center; justify-items: center; gap: 10px; min-height: 128px; } .front .what { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; } .front .quick { margin: 0; color: #000; } .front .from { margin: -4px 0; } .proof { text-align: center; } .proof .who { font-size: 18px; } .proof q { display: block; font-size: 23px; text-wrap: balance; }
-.ask .cue { font-weight: 600; } .playing .ask :is(.lead-in, .lead-out), .scene:not(.playing) .cue { display: none; }
+.front { align-content: center; justify-items: center; gap: 10px; min-height: 128px; } .front .what { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; } .front .quick { margin: 0; color: #000; } .front .from { margin: -4px 0; }
+.show .ask :is(.lead-in, .lead-out) { display: none; }
 @media (max-width: 719px) {
-  .show .stage { --seat: clamp(92px, 17svh, 150px); }
-  .playing .title { top: 106px; } .playing .title h1 { font-size: min(8.4vw, 36px); }
-  .play { top: 152px; } .talk .who { font-size: 17px; } .talk .say { margin-top: 2px; font-size: 21px; line-height: 1.32; }
-  .told .big { font-size: min(9vw, 38px); } .told .more { font-size: 17px; }
-  .shelf { min-width: 200px; min-height: 56px; font-size: 20px; } .seat { margin-top: 2.2svh; }
-  .playing .cue { display: block; }
+  .show .stage { --seat: clamp(92px, 19.5svh, 164px); }
+  .playing { --y: 62px; --t: min(8.8vw, 38px); } .playing .ask { font-size: 16.5px; }
+  .talk .say { font-size: min(6vw, 25px); line-height: 1.3; }
+  .told { padding: 0 10px; } .told .big { font-size: min(9.3vw, 40px); }
+  .shelf { min-width: 200px; min-height: 56px; font-size: 20px; } .seat { margin-top: 2.8svh; }
   .show .scene:not(.playing) h1 { font-size: calc(clamp(34px, min(10.4vw, 5.6svh), 48px) * var(--fit, 1)); }
-  .front { gap: 6px; min-height: 134px; } .front .from { display: flex; gap: 0 14px; } .front.done .from a { font-size: 15.5px; letter-spacing: -.045em; } .proof .who { font-size: 16.5px; letter-spacing: -.04em; } .proof q { margin: 0; font-size: 18px; } .front .what { font-size: 17.5px; } .front .quick { width: min(340px, 90vw); }
+  .front { gap: 6px; min-height: 134px; } .front .from { display: flex; gap: 0 14px; } .front .from a { font-size: 15.5px; letter-spacing: -.045em; } .front .what { font-size: min(4.35vw, 17.5px); } .front .quick { width: min(340px, 90vw); }
 }
-/* 낮은 휴대폰: 질문 앞말을 줄여 선반과 바닥 사이를 비운다 */
-@media (max-width: 719px) and (max-height: 739px) { .show .scene:not(.playing) .lead-in { display: none; } .playing .title { top: 98px; } .play { top: 137px; } .show .stage { --seat: clamp(76px, 13.4svh, 110px); height: calc(100svh - 146px); min-height: 400px; } .shelf { min-width: 172px; min-height: 50px; } .seat { margin: 1.4svh 0 12px; } .all { margin-top: 8px; min-height: 44px; }
-  .top-screen.show { height: auto; min-height: 0; } .front { min-height: 146px; align-content: start; padding-top: 12px; } .proof q { font-size: 17px; line-height: 1.28; } .talk .say { font-size: 20px; line-height: 1.28; } .talk .who { line-height: 1.35; } .told .big { line-height: 1.14; } .told .more { margin-top: .9svh; } .front.done .quick { order: -1; margin-bottom: 4px; } }
+/* 낮은 휴대폰: 선반과 바닥 사이를 비운다 */
+@media (max-width: 719px) and (max-height: 739px) { .playing { --y: 56px; } .show .stage { --seat: clamp(76px, 15.4svh, 114px); height: calc(100svh - 146px); min-height: 400px; } .shelf { min-width: 172px; min-height: 50px; } .seat { margin: 2.6svh 0 12px; } .all { margin-top: 8px; min-height: 44px; }
+  .top-screen.show { height: auto; min-height: 0; } .front { min-height: 146px; } .told .big { line-height: 1.14; } }
 /* 낮은 노트북에서도 입력 칸까지 한 화면에 들어오게 한다 */
-@media (min-width: 720px) and (max-height: 759px) { .top-screen.show { height: auto; min-height: 0; } .show .stage { height: calc(100svh - 132px); min-height: 508px; } .front.done .quick { order: -1; margin-bottom: 2px; } .show .stage { --seat: clamp(92px, 15.5svh, 118px); } .shelf { min-height: 52px; } .seat { margin-top: 1.2svh; } .all { min-height: 44px; margin-top: 8px; } .front { min-height: 128px; padding-top: 10px; padding-bottom: 10px; gap: 6px; } }
+@media (min-width: 720px) and (max-height: 759px) { .top-screen.show { height: auto; min-height: 0; } .show .stage { height: calc(100svh - 132px); min-height: 508px; } .show .stage { --seat: clamp(92px, 15.5svh, 118px); } .shelf { min-height: 52px; } .seat { margin-top: 1.2svh; } .all { min-height: 44px; margin-top: 8px; } .front { min-height: 128px; padding-top: 10px; padding-bottom: 10px; gap: 6px; } }
 @media (min-width: 720px) and (max-width: 1099px) { .show .scene:not(.playing) h1 { font-size: calc(min(6.8vw, 8.3svh) * var(--fit, 1)); } }
 .under header .origin { margin-top: 10px; padding-bottom: 0; } /* 바로 위 '이번 주' 줄과 겹치지 않게 */
-@media (max-width: 719px) and (max-height: 599px) { .told .big { max-width: none; font-size: min(7vw, 27px); } .told .more { font-size: 16px; } }
+@media (max-width: 719px) and (max-height: 599px) { .told .big { max-width: none; font-size: min(8vw, 31px); } }
