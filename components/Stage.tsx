@@ -23,16 +23,16 @@ export function Props({ items }: { items: Item[] }) {
 
 const tie = (s: string) => s.replaceAll(' ', '\u00a0'); // 줄이 바뀌어도 AI 이름이나 '299일 뒤'가 둘로 나뉘지 않게 묶는다
 // 연극 한 장면에는 문장이 하나만 보인다: 깔기 전에는 누가 추천했는지(who), 깔고 나면 드러나는 말(told)
-// 이름은 바닥에 적히므로 드러나는 말에서는 뺀다. full은 이름까지 든 문장으로, 화면 읽기 프로그램이 읽는다. 인용, 끝난 이유, 업데이트 날짜는 앱을 누르면 나온다(components/AppInfo.tsx)
-type Act = { id: string; dead: boolean; who: string; told: string; full: string };
+// 드러나는 말에 이름이 있으므로 그동안 바닥의 이름은 감춘다(lib/play.ts). 인용, 끝난 이유, 업데이트 날짜는 앱을 누르면 나온다(components/AppInfo.tsx)
+type Act = { id: string; dead: boolean; who: string; told: string };
 const PUSH = ['깔래요', '이것도 깔래요', '마지막으로 깔래요'];
 function actsOf(t: Topic): Act[] {
   const n = t.ais.at(-1)!.length;
   return castOf(t).map(({ id, ais }) => {
     const a = APPS[id], e = endedOf(id), q = e?.quote[t.k];
-    if (!e || !q) return { id, dead: false, who: `${tie(ais.length === n ? `AI ${n}곳 모두` : `AI ${n}곳 중 ${ais.length}곳이`)} ${eul(tie(a.n))} 말했어요`, told: `${tie('쓸 수 있는')} 앱이에요`, full: `${eun(a.n)} ${tie('쓸 수 있는')} 앱이에요` };
-    const told = `${since(e, q.week).replace(/(판매가|새|일반|약|\S+일) (?=\S)/g, '$1\u00a0')}에도 ${i_(tie(AIS[q.ai]))} 추천했어요`;
-    return { id, dead: true, who: `${i_(tie(AIS[q.ai]))} ${eul(tie(e.n))} 추천했어요`, told, full: `${e.n}, ${told}` };
+    if (!e || !q) return { id, dead: false, who: `${tie(ais.length === n ? `AI ${n}곳 모두` : `AI ${n}곳 중 ${ais.length}곳이`)} ${eul(tie(a.n))} 말했어요`, told: `${eun(tie(a.n))} ${tie('쓸 수 있는')} 앱이에요` };
+    const told = `${eun(tie(e.n))} ${since(e, q.week).replace(/(판매가|새|일반|약|\S+일) (?=\S)/g, '$1\u00a0')}에도 ${i_(tie(AIS[q.ai]))} 추천했어요`;
+    return { id, dead: true, who: `${i_(tie(AIS[q.ai]))} ${eul(tie(e.n))} 추천했어요`, told };
   });
 }
 // 장면마다 벽에 적히는 말과, 앱이 서 있는 '깔래요' 선반. 글은 모두 서버가 그린 화면에 들어 있고 차례가 되면 보인다
@@ -46,7 +46,7 @@ function Play({ acts, act, step, press, skip }: { acts: Act[]; act: number; step
     <div className="seat"><img src={icon(acts[0].id)} alt="" width={150} height={150} /></div>
     <button type="button" className={open ? 'shelf open' : 'shelf'} aria-label={`${APPS[acts[act].id as keyof typeof APPS].n} 깔기`} onClick={press}>{PUSH[act]}</button>
     {act > 0 && !open && <button type="button" className="all" onClick={skip}>한 번에 다 보기</button>}
-    <p className="sr" role="status">{told ? acts[act].full : ''}</p>
+    <p className="sr" role="status">{told ? acts[act].told : ''}</p>
   </div>;
 }
 

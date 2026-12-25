@@ -39,12 +39,12 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
   function light(on: boolean) { if (dark !== on) { dark = on; o.onDark(on); } }
   function tell() { // 정체가 드러난다
     const b = cast[act]; b.down = true; b.x = W / 2;
-    b.el.classList.add('down'); if (b.dead) b.el.classList.add('fell'); b.tag.classList.add('on'); if (b.dead) { light(true); hopV = -190; }
+    b.el.classList.add('down'); if (b.dead) b.el.classList.add('fell'); if (b.dead) { light(true); hopV = -190; }
     go('told');
   }
   function next() {
     light(false); if (act === cast.length - 1) return go('end');
-    cast[act].el.classList.remove('hero'); act++; const b = cast[act]; b.el.classList.add('hero'); Object.assign(b, { x: seatX, y: -size * 0.6, vy: 0, s: size }); go('enter');
+    cast[act].el.classList.remove('hero'); cast[act].tag.classList.add('on'); act++; /* 비켜서면 이름이 바닥에 적힌다 */ const b = cast[act]; b.el.classList.add('hero'); Object.assign(b, { x: seatX, y: -size * 0.6, vy: 0, s: size }); go('enter');
   }
   // '깔래요'를 눌렀을 때. 드러난 말을 다 읽었으면 한 번 더 눌러 바로 넘어갈 수 있다
   function press() {
