@@ -25,7 +25,7 @@ export function AppInfo({ id, topics, today, topic, said, h = 'h2' }: { id: AppI
   return <article className="info gone" style={{ '--c': t.c } as CSSProperties}>
     <img className="face" src={icon(id)} alt="" width={160} height={160} /><H>{eun(name)}<br /> {dayOf(e)}에<br /> {what(e, today)}</H>
     <p className="lead">{e.how}. <Ext href={e.url}>{e.by}에서 확인하기</Ext></p>{!over && <div className="row"><Cal e={{ ...e, as: a.as }} today={today} /></div>}
-    <div className="more"><h3>같은 질문에 AI가 많이 말한,<br /> 지금 쓸 수 있는 앱</h3><ul>{alive.map(x => <li key={x.id}><a href={`/app/${x.id}`}><img src={icon(x.id)} alt="" width={88} height={88} /><b>{APPS[x.id].n}</b><span>AI {x.ais.length}곳이 말함</span></a></li>)}</ul><Origin ks={[t.k]} topics={topics} /></div>
+    <div className="more"><h3>AI가 많이 말한 앱 중<br /> 지금 쓸 수 있는 앱</h3><ul>{alive.map(x => <li key={x.id}><a href={`/app/${x.id}`}><img src={icon(x.id)} alt="" width={88} height={88} /><b>{APPS[x.id].n}</b></a></li>)}</ul></div>
     {said1 && quote(said1)}
     <Now id={id} dead given={said} />
     <div className="log">{ever ? <h3>{AIS[ever.ai]}{jong(AIS[ever.ai]) ? '은' : '는'}<br /> {ever.weeks}주 내내 추천했어요</h3> : <h3>답 {n.n}편 중<br /> {n.r}편이 추천했어요</h3>}<p className="lead">{ever && `답 ${n.n}편 중 ${n.r}편이 추천했고, `}{n.t ? `${n.t}편은 끝났다고 알려 줬어요.` : '끝났다고 알려 준 답은 없었어요.'}{odd && ` ${day(odd.week, false)} 주에는 ${i_(AIS[odd.told])} 끝났다고 알려 줬는데, 같은 질문에 ${i_(AIS[odd.said[0]])} 추천했어요.`}</p>

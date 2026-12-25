@@ -4,7 +4,7 @@ const SIX = '추천 앱이에요.\n- 오디오클립: 오디오북\n- 발란: �
 for (const width of [320, 360, 390]) test(`휴대폰 폭 ${width}: 글과 단추가 화면 밖으로 나가지 않는다`, async ({ page }) => {
   await page.setViewportSize({ width, height: 700 }); await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of ['/luxury', '/my', '/check', '/app/audioclip', '/app/millie', '/about']) {
-    await page.goto(path); if (path === '/my') await page.getByRole('button', { name: '앱 더 보기' }).click(); if (path === '/check') await page.getByRole('button', { name: '예시로 해보기' }).click(); await page.waitForTimeout(300);
+    await page.goto(path); if (path === '/my') await page.getByRole('button', { name: '앱 더 보기' }).click(); if (path === '/check') await page.getByRole('button', { name: '예시로 해보기' }).click(); await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); await page.waitForTimeout(300);
     const out = await page.evaluate(() => [...document.querySelectorAll('main > :not(:first-child), main .pick, main .check, main .info, footer')].flatMap(s => [...s.querySelectorAll('a, b, p, button, h2, h3, img, td, th')]).filter(e => { if (e.closest('.mine, .sr, dialog') || getComputedStyle(e).visibility === 'hidden') return false; const r = e.getBoundingClientRect(); return r.width > 1 && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.textContent!.slice(0, 30)));
     expect(out, path).toEqual([]);
   }
@@ -17,4 +17,10 @@ for (const width of [320, 390]) test(`끝난 앱이 여섯 개여도 바닥에�
 test('확인하기 단추는 휴대폰에서 위로 올릴 때만 나오고, 누르면 붙여 넣는 칸으로 간다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 }); await page.goto('/luxury'); const to = (top: number) => page.evaluate(top => scrollTo({ top, behavior: 'instant' }), top), dock = page.locator('.dock');
   await to(1800); await page.waitForTimeout(300); await expect(dock).not.toHaveClass(/on/); await to(1600); await expect(dock).toHaveClass(/on/); await dock.getByRole('button').click(); await expect(page.locator('#paste')).toBeInViewport(); await expect(dock).not.toHaveClass(/on/);
+});
+test('근거는 접혀 있다가 누르면 센 방법과 GenRank.com 원문이 나온다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/luxury');
+  for (const [box, text] of [['.under', '65번 추천했어요'], ['.piles', '처음 4주만 잰'], ['.soon', '끝난다고 알려 준 곳은 없었어요']]) {
+    const why = page.locator(`${box} .whys`); await expect(why.getByText(text)).toBeHidden(); await why.locator('summary').click(); await expect(why.getByText(text)).toBeVisible(); await expect(why.locator('a[href*="genrank.com"]').first()).toBeVisible();
+  }
 });
