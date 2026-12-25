@@ -29,11 +29,9 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
     root.style.setProperty('--s', `${size}px`); pool.style.transform = `translate3d(${W / 2 - 280}px,0,0)`; dim.style.transform = `translate3d(${-W / 2}px,0,0)`;
     cast.forEach((b, i) => { b.tw = b.tag.offsetWidth; if (b.down) { b.y += floor - old; if (i < act) b.x = slot(i); } else { b.x = seatX; b.s = size; if (step === 'wait' || i > act) b.y = seatY; } b.fit = fitOf(i, box.top); });
   }
-  // 낮은 화면에서 긴 말이 드러나면 앱이 그 아래 자리에 맞게 작아진다. 그래도 좁으면 덧붙인 말(.more)을 뺀다
-  function fitOf(i: number, top: number) {
-    const told = root.querySelectorAll<HTMLElement>('.told')[i], [big, more] = [told.querySelector('.big')!, told.querySelector('.more')!]; delete told.dataset.tight;
-    const f = (e: Element) => Math.min(size, (floor - (e.getBoundingClientRect().bottom - top) - 8) / (2 * rise(1, TILT))), a = f(more); if (a >= 56) return a; told.dataset.tight = ''; return Math.max(44, f(big));
-  }
+  // 낮은 화면에서 긴 말이 드러나면 앱이 그 아래 남는 자리에 맞게 작아진다
+  const fitOf = (i: number, top: number) => clamp((floor - (root.querySelectorAll('.told .big')[i].getBoundingClientRect().bottom - top) - 8) / (2 * rise(1, TILT)), 44, size);
+
   // 이야기가 끝난 앱은 가운데를 비우고 왼쪽, 오른쪽으로 비켜선다
   const slot = (i: number) => W / 2 + (i ? 1 : -1) * (W < 720 ? W / 3 : Math.min(W * 0.24, 330));
 
@@ -41,12 +39,12 @@ export function runPlay(root: HTMLElement, o: PlayOptions) {
   function light(on: boolean) { if (dark !== on) { dark = on; o.onDark(on); } }
   function tell() { // 정체가 드러난다
     const b = cast[act]; b.down = true; b.x = W / 2;
-    b.el.classList.add('down'); if (b.dead) b.el.classList.add('fell'); b.tag.classList.add('on'); if (b.dead) { light(true); hopV = -190; }
+    b.el.classList.add('down'); if (b.dead) b.el.classList.add('fell'); if (b.dead) { light(true); hopV = -190; }
     go('told');
   }
   function next() {
     light(false); if (act === cast.length - 1) return go('end');
-    cast[act].el.classList.remove('hero'); act++; const b = cast[act]; b.el.classList.add('hero'); Object.assign(b, { x: seatX, y: -size * 0.6, vy: 0, s: size }); go('enter');
+    cast[act].el.classList.remove('hero'); cast[act].tag.classList.add('on'); act++; /* 비켜서면 이름이 바닥에 적힌다 */ const b = cast[act]; b.el.classList.add('hero'); Object.assign(b, { x: seatX, y: -size * 0.6, vy: 0, s: size }); go('enter');
   }
   // '깔래요'를 눌렀을 때. 드러난 말을 다 읽었으면 한 번 더 눌러 바로 넘어갈 수 있다
   function press() {
